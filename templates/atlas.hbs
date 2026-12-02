@@ -1,0 +1,22 @@
+<section class="amp-manager">
+  <header class="amp-manager-head"><div><h2><i class="fa-solid fa-map-location-dot"></i> Atlas da campanha</h2><small>{{scene}} · {{count}} pontos</small></div>{{#if gm}}<button type="button" data-new><i class="fa-solid fa-plus"></i> Novo ponto</button>{{/if}}</header>
+  <div class="amp-filters"><input type="search" data-search placeholder="Buscar local ou categoria..." aria-label="Buscar"><label><input type="checkbox" data-show {{#if show}}checked{{/if}}> Pins</label><label><input type="checkbox" data-labels {{#if labels}}checked{{/if}}> Nomes</label></div>
+  <div class="amp-list">
+    {{#each pins}}
+    <article class="amp-row" data-pin="{{id}}" data-search="{{name}} {{categoryName}}">
+      <div class="amp-mini-icon" style="--amp-color:{{color}}"><i class="fa-solid {{icon}}"></i></div>
+      <div class="amp-row-main"><strong>{{name}}</strong><small>{{categoryName}}{{#if @root.gm}} · {{#if published}}Publicado{{else}}Rascunho local{{/if}}{{/if}}</small></div>
+      <div class="amp-row-actions">
+        <button type="button" data-action="focus" title="Localizar e abrir informações"><i class="fa-solid fa-location-crosshairs"></i></button>
+        {{#if @root.gm}}
+        <button type="button" data-action="edit" title="Editar"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" data-action="move" title="Mover"><i class="fa-solid fa-arrows-up-down-left-right"></i></button>
+        <button type="button" data-action="visibility" title="{{#if published}}Ocultar{{else}}Publicar{{/if}}"><i class="fa-solid {{#if published}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
+        <button type="button" data-action="delete" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+        {{/if}}
+      </div>
+    </article>
+    {{else}}<div class="amp-empty"><i class="fa-solid fa-map"></i><h3>Nenhum ponto cadastrado</h3><p>{{#if gm}}Clique em Novo ponto e escolha uma posição no mapa.{{else}}Os locais publicados pelo mestre aparecerão aqui.{{/if}}</p></div>{{/each}}
+  </div>
+  {{#if gm}}<footer class="amp-foot"><i class="fa-solid fa-circle-info"></i> Clique em um pin para consultar, ou use o botão direito para editar. Rascunhos são locais; publique para compartilhar.</footer>{{/if}}
+</section>
