@@ -1,5 +1,10 @@
 # Alterações
 
+## 0.2.3
+- Posicionamento livre ou centralizado na célula da grade nativa, inclusive hexagonal.
+- Barra interativa ao criar ou mover, com mira de prévia e cancelamento.
+- Preferência de posicionamento no Atlas e nas configurações do módulo.
+
 ## 0.2.2
 - Interação direta exclusivamente na camada Tiles para o mestre. Pins continuam visíveis, mas não interceptam a seleção de tokens.
 - Atlas acessível pela barra Tiles (mestre) e Tokens (jogadores).

@@ -1,4 +1,4 @@
-# Arkhron — Map Pins 0.2.2
+# Arkhron — Map Pins 0.2.3
 
 Atlas interativo para Foundry VTT V14, independente de sistema e de módulos externos.
 
@@ -10,7 +10,7 @@ Na tela de instalação de módulos do Foundry, cole o manifest:
 https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/module.json
 ```
 
-Alternativamente, baixe o [ZIP da versão 0.2.2](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.2.2.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Ative o módulo no mundo.
+Alternativamente, baixe o [ZIP da versão 0.2.3](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.2.3.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Ative o módulo no mundo.
 
 ## Uso
 
@@ -21,6 +21,7 @@ Alternativamente, baixe o [ZIP da versão 0.2.2](https://raw.githubusercontent.c
 - Marque **Publicar para os jogadores** para exibir o ponto a qualquer jogador da cena. Não há necessidade de criar diário.
 - Clique em um ponto para visualizar as informações. Como mestre, use os botões Editar, Mover e Excluir; também disponíveis no editor e no Atlas. Shift + clique inicia o reposicionamento diretamente.
 - Para mover, clique no novo local no mapa. Esc cancela sem alterar o marcador. A exclusão solicita confirmação.
+- Ao criar ou mover, selecione **Centro da grade** (quadrada ou hexagonal) ou **Livre** na barra de posicionamento. Uma mira mostra o destino antes de clicar. A preferência também pode ser alterada no Atlas e nas configurações do módulo. Cenas sem grade usam posicionamento livre.
 - Os marcadores são objetos PIXI anexados ao palco nativo do Foundry, compartilhando a transformação da cena; o zoom ajusta somente a escala visual.
 - Use o Atlas para buscar, localizar, mover, editar, publicar/ocultar e excluir marcadores.
 - A lista pode ser filtrada por categoria e visibilidade; o cabeçalho mostra contadores de locais.

@@ -1,4 +1,4 @@
-import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins} from "./model.mjs";
+import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins,placementPoint} from "./model.mjs";
 const ID="arkhron-map-pins";
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const Base=HandlebarsApplicationMixin(ApplicationV2);
@@ -9,7 +9,7 @@ const keyFor=scene=>game.world.id+":"+scene.id;
 const publicPins=scene=>scene?.getFlag(ID,"pins")??[];
 const drafts=scene=>gm()&&scene?(setting("drafts")?.[keyFor(scene)]??[]):[];
 const allPins=scene=>visiblePins(publicPins(scene),drafts(scene),gm(),true);
-let overlay,manager,armed=null,activePopup=null,pinLayer=null,scaleTicker=null,lastScale=0;
+let overlay,manager,armed=null,activePopup=null,pinLayer=null,scaleTicker=null,lastScale=0,placementPreview=null;
 const markers=new Map();
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
@@ -81,24 +81,52 @@ function syncInteraction(isTileLayer=tilesActive()){
   pinLayer.eventMode=enabled?"passive":"none";
   pinLayer.interactiveChildren=enabled;
 }
-function cancelPlacement(){armed=null;overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();syncInteraction();}
+function clearPlacementPreview(){if(placementPreview){placementPreview.parent?.removeChild(placementPreview);if(!placementPreview.destroyed)placementPreview.destroy();placementPreview=null;}}
+function cancelPlacement(){armed=null;clearPlacementPreview();overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();syncInteraction();}
+function pointFromEvent(event){
+  const point=new PIXI.Point(),events=canvas.app.renderer.events;
+  if(events?.mapPositionToPoint)events.mapPositionToPoint(point,event.clientX,event.clientY);
+  const raw=events?.mapPositionToPoint?canvas.stage.toLocal(point):canvas.canvasCoordinatesFromClient({x:event.clientX,y:event.clientY});
+  return placementPoint(raw,armed?.mode??setting("placementMode"),canvas.grid);
+}
+function previewPlacement(event){
+  if(!armed||!pinLayer||event.target.closest?.(".amp-placement-help"))return;
+  if(!placementPreview){
+    placementPreview=new PIXI.Graphics();placementPreview.eventMode="none";
+    placementPreview.lineStyle(2,0xefd090,.95);placementPreview.drawCircle(0,0,12);placementPreview.moveTo(-18,0);placementPreview.lineTo(18,0);placementPreview.moveTo(0,-18);placementPreview.lineTo(0,18);
+    pinLayer.addChild(placementPreview);
+  }
+  const pos=pointFromEvent(event);placementPreview.position.set(pos.x,pos.y);placementPreview.scale.set(1/(Math.abs(canvas.stage.scale.x)||1));
+}
+function renderPlacementToolbar(){
+  const help=make("div","amp-placement-help");
+  help.append(make("strong","",armed.existing?"Mover marco":"Novo marco"));
+  const options=make("div","amp-placement-options");
+  const gridless=!canvas.grid||canvas.grid.isGridless;
+  for(const [mode,label,cls] of [["center","Centro da grade","fa-crosshairs"],["free","Livre","fa-location-dot"]]){
+    const b=make("button","");b.type="button";b.append(icon(cls),document.createTextNode(" "+label));b.dataset.mode=mode;
+    b.disabled=mode==="center"&&gridless;
+    b.setAttribute("aria-pressed",String(armed.mode===mode));
+    b.addEventListener("click",()=>{if(!armed)return;armed.mode=mode;setting("placementMode")!==mode&&game.settings.set(ID,"placementMode",mode);clearPlacementPreview();for(const x of options.querySelectorAll("[data-mode]"))x.setAttribute("aria-pressed",String(x.dataset.mode===mode));});
+    options.append(b);
+  }
+  const cancel=make("button","","Cancelar");cancel.type="button";cancel.addEventListener("click",cancelPlacement);options.append(cancel);help.append(options,make("small","",gridless?"Cena sem grade: posicionamento livre. Esc cancela.":"Clique na posição desejada • Esc para cancelar"));
+  overlay.append(help);
+}
 function startPlacement(existing=null){
   if(!gm()||!current())return;
   if(!tilesActive())canvas.tiles?.activate();
   if(!tilesActive()){ui.notifications.warn("Selecione a camada de Tiles para posicionar os marcos.");return;}
   if(!overlay)buildOverlay();if(!overlay)return;
-  cancelPlacement();closePopup();armed={sceneId:current().id,existing};overlay.classList.add("amp-placing");syncInteraction();
-  const help=make("div","amp-placement-help",existing?"Escolha a nova posição • Esc para cancelar":"Clique no mapa para criar um ponto • Esc para cancelar");overlay.append(help);
+  cancelPlacement();closePopup();armed={sceneId:current().id,existing,mode:canvas.grid?.isGridless?"free":setting("placementMode")};overlay.classList.add("amp-placing");syncInteraction();
+  renderPlacementToolbar();
   manager?.close();
 }
 async function place(event){
-  if(!armed||event.button!==0||!tilesActive())return;
+  if(!armed||event.button!==0||!tilesActive()||event.target.closest?.(".amp-placement-help"))return;
   event.preventDefault();event.stopPropagation();
-  const mode=armed,scene=current();cancelPlacement();
+  const mode=armed,scene=current(),pos=pointFromEvent(event);cancelPlacement();
   if(!scene||scene.id!==mode.sceneId)return;
-  const point=new PIXI.Point();const events=canvas.app.renderer.events;
-  if(events?.mapPositionToPoint)events.mapPositionToPoint(point,event.clientX,event.clientY);
-  const pos=events?.mapPositionToPoint?canvas.stage.toLocal(point):canvas.canvasCoordinatesFromClient({x:event.clientX,y:event.clientY});
   if(mode.existing){await savePin(scene,{...mode.existing,x:pos.x,y:pos.y},mode.existing.published,mode.existing.published);return;}
   await editPin(scene,{...pos,name:"",category:"village",published:false});
 }
@@ -128,6 +156,7 @@ function updateScale(){
   lastScale=zoom;for(const {node} of markers.values())node.scale.set(1/zoom);
 }
 function destroyLayer(){
+  clearPlacementPreview();
   if(scaleTicker){scaleTicker.remove(updateScale);scaleTicker=null;}
   if(pinLayer){pinLayer.parent?.removeChild(pinLayer);if(!pinLayer.destroyed)pinLayer.destroy({children:true});pinLayer=null;}
   markers.clear();lastScale=0;
@@ -160,12 +189,13 @@ function buildOverlay(){
   const oldArmed=armed;
   overlay?.remove();destroyLayer();
   overlay=make("div","amp-overlay");overlay.id="arkhron-map-pins-overlay";document.body.append(overlay);
-  overlay.addEventListener("pointerdown",event=>{if(armed)event.stopPropagation();},true);
+  overlay.addEventListener("pointerdown",event=>{if(armed&&!event.target.closest?.(".amp-placement-help"))event.stopPropagation();},true);
   overlay.addEventListener("click",place,true);
+  overlay.addEventListener("pointermove",previewPlacement);
   pinLayer=new PIXI.Container();pinLayer.name=ID;pinLayer.eventMode="none";pinLayer.zIndex=1000000;canvas.stage.addChild(pinLayer);
   for(const pin of visiblePins(publicPins(current()),drafts(current()),gm(),setting("showPins")))createMarker(pin,pinLayer);
   scaleTicker=canvas.app.ticker;scaleTicker.add(updateScale,null,25);
-  if(oldArmed&&oldArmed.sceneId===current().id&&tilesActive()){armed=oldArmed;overlay.classList.add("amp-placing");overlay.append(make("div","amp-placement-help","Clique no mapa • Esc para cancelar"));}
+  if(oldArmed&&oldArmed.sceneId===current().id&&tilesActive()){armed=oldArmed;overlay.classList.add("amp-placing");renderPlacementToolbar();}
   else armed=null;
   updateScale();syncInteraction();
 }
@@ -174,12 +204,13 @@ class Atlas extends Base {
   static PARTS={main:{template:"modules/"+ID+"/templates/atlas.hbs"}};
   async _prepareContext(){
     const scene=current(),pins=scene?allPins(scene):[];
-    return {scene:scene?.name??"—",gm:gm(),show:setting("showPins"),labels:setting("showLabels"),count:pins.length,publishedCount:pins.filter(p=>p.published).length,draftCount:pins.filter(p=>!p.published).length,categories:Object.entries(CATEGORIES).map(([key,c])=>({key,label:c.label})),pins:pins.map(p=>({...p,iconPath:nativePath(p),categoryName:CATEGORIES[p.category].label}))};
+    return {scene:scene?.name??"—",gm:gm(),snap:setting("placementMode")==="center",show:setting("showPins"),labels:setting("showLabels"),count:pins.length,publishedCount:pins.filter(p=>p.published).length,draftCount:pins.filter(p=>!p.published).length,categories:Object.entries(CATEGORIES).map(([key,c])=>({key,label:c.label})),pins:pins.map(p=>({...p,iconPath:nativePath(p),categoryName:CATEGORIES[p.category].label}))};
   }
   _onRender(context,options){
     super._onRender(context,options);
     const el=this.element;
     el.querySelector("[data-new]")?.addEventListener("click",()=>startPlacement());
+    el.querySelector("[data-placement-mode]")?.addEventListener("change",e=>game.settings.set(ID,"placementMode",e.target.value));
     el.querySelector("[data-show]")?.addEventListener("change",e=>game.settings.set(ID,"showPins",e.target.checked));
     el.querySelector("[data-labels]")?.addEventListener("change",e=>game.settings.set(ID,"showLabels",e.target.checked));
     const search=el.querySelector("[data-search]");search.value=this.term??"";
@@ -200,6 +231,7 @@ class Atlas extends Base {
 }
 function openAtlas(){manager??=new Atlas();manager.render({force:true});}
 Hooks.once("init",()=>{
+  game.settings.register(ID,"placementMode",{name:"Posicionamento de marcos",hint:"Centralizar na célula da grade ou posicionar livremente.",scope:"client",config:true,type:String,choices:{free:"Livre",center:"Centro da grade"},default:"free"});
   game.settings.register(ID,"showPins",{name:"Mostrar marcadores",hint:"Exibe os marcadores do atlas em todas as ferramentas da cena.",scope:"client",config:true,type:Boolean,default:true,onChange:refresh});
   game.settings.register(ID,"showLabels",{name:"Mostrar nomes",hint:"Exibe os nomes dos pontos no mapa.",scope:"client",config:true,type:Boolean,default:true,onChange:refresh});
   game.settings.register(ID,"drafts",{scope:"client",config:false,type:Object,default:{},onChange:refresh});

@@ -1,9 +1,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {normalizePin,replacePin,removePin,visiblePins,CATEGORIES,nativeIconKey,projectPoint,canInteractPins} from "../scripts/model.mjs";
+import {normalizePin,replacePin,removePin,visiblePins,CATEGORIES,nativeIconKey,projectPoint,canInteractPins,placementPoint} from "../scripts/model.mjs";
 test("normalize categories, coordinates, color and size",()=>{
   const p=normalizePin({id:"test",category:"village",x:123.3,y:45.9,color:"invalid",size:999,name:"  Faren's Rest  "});
-  assert.equal(p.name,"Faren's Rest");assert.equal(p.x,123);assert.equal(p.y,46);assert.equal(p.color,CATEGORIES.village.color);assert.equal(p.size,72);
+  assert.equal(p.name,"Faren's Rest");assert.equal(p.x,123.3);assert.equal(p.y,45.9);assert.equal(p.color,CATEGORIES.village.color);assert.equal(p.size,72);
 });
 test("drafts are only included for GM; visibility and dedup",()=>{
   const published=[{id:"a",name:"Public"}],draft=[{id:"b",name:"Hidden"},{id:"a",name:"duplicate"}];
@@ -41,4 +41,14 @@ test("pins only capture pointer input for GM in tile mode",()=>{
   assert.equal(canInteractPins(true,false,false),false);
   assert.equal(canInteractPins(false,true,false),false);
   assert.equal(canInteractPins(true,true,true),false);
+});
+test("placement supports free, square and hex centers using the native grid",()=>{
+  const p={x:123,y:87};
+  const square={isGridless:false,getCenterPoint:({x,y})=>({x:Math.floor(x/100)*100+50,y:Math.floor(y/100)*100+50})};
+  const hex={isGridless:false,getCenterPoint:()=>({x:130.5,y:80})};
+  assert.deepEqual(placementPoint(p,"free",square),p);
+  assert.deepEqual(placementPoint(p,"center",square),{x:150,y:50});
+  assert.deepEqual(placementPoint(p,"center",hex),{x:130.5,y:80});
+  assert.deepEqual(placementPoint(p,"center",{isGridless:true,getCenterPoint:()=>{throw Error("gridless")}}),p);
+  assert.deepEqual(placementPoint(p,"center",null),p);
 });

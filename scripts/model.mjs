@@ -24,13 +24,20 @@ export function projectPoint(p,origin,xAxis,yAxis){
 export function canInteractPins(isGM,isTileLayer,isPlacing=false){
   return !!isGM&&!!isTileLayer&&!isPlacing;
 }
+export function placementPoint(point,mode,grid){
+  if(mode==="center"&&grid&&!grid.isGridless&&typeof grid.getCenterPoint==="function"){
+    const center=grid.getCenterPoint(point);
+    if(Number.isFinite(center?.x)&&Number.isFinite(center?.y))return {x:center.x,y:center.y};
+  }
+  return {x:point.x,y:point.y};
+}
 const bounded=(v,min,max,fallback)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):fallback;
 const clean=(v,n)=>String(v??"").trim().slice(0,n);
 export function normalizePin(raw={}){
   const category=Object.hasOwn(CATEGORIES,raw.category)?raw.category:"landmark";
   return {
     id:clean(raw.id,80),name:clean(raw.name,120)||CATEGORIES[category].label,category,
-    x:Math.round(bounded(raw.x,-1000000,1000000,0)),y:Math.round(bounded(raw.y,-1000000,1000000,0)),
+    x:bounded(raw.x,-1000000,1000000,0),y:bounded(raw.y,-1000000,1000000,0),
     color:/^#[0-9a-f]{6}$/i.test(raw.color??"")?raw.color:CATEGORIES[category].color,
     description:clean(raw.description,4000),image:clean(raw.image,500),iconKey:clean(raw.iconKey,80),
     size:Math.round(bounded(raw.size,18,72,32)),label:raw.label!==false

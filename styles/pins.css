@@ -99,3 +99,12 @@
 .amp-popup-actions button,.amp-editor-actions button { flex:1; white-space:nowrap; font-size:12px; }
 .amp-editor-actions { padding:10px 16px; border-top:1px solid #ffffff20; }
 .amp-danger { color:#ffb4b4!important; border-color:#b55a5a!important; background:#5a242455!important; }
+.amp-placement-help { display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:auto; min-width:300px; }
+.amp-placement-help strong { font-size:14px; }
+.amp-placement-help small { font-size:11px; color:#bfc7d0; }
+.amp-placement-options { display:flex; gap:6px; }
+.amp-placement-options button { width:auto; padding:5px 10px; font-size:12px; white-space:nowrap; }
+.amp-placement-options button[aria-pressed=true] { background:#665331; border-color:#dfba72; color:#fff; }
+.amp-placement-options button:disabled { opacity:.45; cursor:not-allowed; }
+.amp-position-setting { display:flex; align-items:center; gap:7px; color:#e4c68c; font-weight:600; font-size:12px; }
+.amp-position-setting select { flex:1; }
