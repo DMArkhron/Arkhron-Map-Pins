@@ -1,4 +1,4 @@
-import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins} from "./model.mjs";
+import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins} from "./model.mjs";
 const ID="arkhron-map-pins";
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const Base=HandlebarsApplicationMixin(ApplicationV2);
@@ -73,16 +73,26 @@ class PinEditor extends Base{
     refreshPreview();
   }
 }
-function cancelPlacement(){armed=null;overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();if(pinLayer)pinLayer.interactiveChildren=true;}
+const tilesActive=()=>!!canvas?.tiles&&canvas.activeLayer===canvas.tiles;
+function syncInteraction(isTileLayer=tilesActive()){
+  if(!pinLayer)return;
+  const enabled=canInteractPins(gm(),isTileLayer,!!armed);
+  // Disable hit-testing on the entire container, including sprites and labels.
+  pinLayer.eventMode=enabled?"passive":"none";
+  pinLayer.interactiveChildren=enabled;
+}
+function cancelPlacement(){armed=null;overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();syncInteraction();}
 function startPlacement(existing=null){
   if(!gm()||!current())return;
+  if(!tilesActive())canvas.tiles?.activate();
+  if(!tilesActive()){ui.notifications.warn("Selecione a camada de Tiles para posicionar os marcos.");return;}
   if(!overlay)buildOverlay();if(!overlay)return;
-  cancelPlacement();closePopup();armed={sceneId:current().id,existing};overlay.classList.add("amp-placing");if(pinLayer)pinLayer.interactiveChildren=false;
+  cancelPlacement();closePopup();armed={sceneId:current().id,existing};overlay.classList.add("amp-placing");syncInteraction();
   const help=make("div","amp-placement-help",existing?"Escolha a nova posição • Esc para cancelar":"Clique no mapa para criar um ponto • Esc para cancelar");overlay.append(help);
   manager?.close();
 }
 async function place(event){
-  if(!armed||event.button!==0)return;
+  if(!armed||event.button!==0||!tilesActive())return;
   event.preventDefault();event.stopPropagation();
   const mode=armed,scene=current();cancelPlacement();
   if(!scene||scene.id!==mode.sceneId)return;
@@ -133,9 +143,9 @@ function createMarker(pin,layer){
     node.hitArea=new PIXI.Rectangle(Math.min(-r,-text.width/2-5),-r,Math.max(r*2,text.width+10),r*2+text.height+10);
   }
   node.alpha=pin.published?1:.75;
-  node.on("pointerdown",e=>{if(e.button===0&&!armed)e.stopPropagation();});
-  node.on("pointertap",e=>{if(e.button!==0||armed)return;e.stopPropagation();if(gm()&&e.shiftKey)startPlacement(pin);else showPopup(pin,e);});
-  node.on("rightclick",e=>{if(!gm()||armed)return;e.stopPropagation();showPopup(pin,e);});
+  node.on("pointerdown",e=>{if(e.button===0&&canInteractPins(gm(),tilesActive(),!!armed))e.stopPropagation();});
+  node.on("pointertap",e=>{if(e.button!==0||!canInteractPins(gm(),tilesActive(),!!armed))return;e.stopPropagation();if(e.shiftKey)startPlacement(pin);else showPopup(pin,e);});
+  node.on("rightclick",e=>{if(!canInteractPins(gm(),tilesActive(),!!armed))return;e.stopPropagation();showPopup(pin,e);});
   node.scale.set(1/(Math.abs(canvas.stage.scale.x)||1));layer.addChild(node);markers.set(pin.id,{node,pin});
   const path=nativePath(pin);
   if(path)foundry.canvas.loadTexture(path).then(texture=>{
@@ -152,12 +162,12 @@ function buildOverlay(){
   overlay=make("div","amp-overlay");overlay.id="arkhron-map-pins-overlay";document.body.append(overlay);
   overlay.addEventListener("pointerdown",event=>{if(armed)event.stopPropagation();},true);
   overlay.addEventListener("click",place,true);
-  pinLayer=new PIXI.Container();pinLayer.name=ID;pinLayer.eventMode="passive";pinLayer.zIndex=1000000;canvas.stage.addChild(pinLayer);
+  pinLayer=new PIXI.Container();pinLayer.name=ID;pinLayer.eventMode="none";pinLayer.zIndex=1000000;canvas.stage.addChild(pinLayer);
   for(const pin of visiblePins(publicPins(current()),drafts(current()),gm(),setting("showPins")))createMarker(pin,pinLayer);
   scaleTicker=canvas.app.ticker;scaleTicker.add(updateScale,null,25);
-  if(oldArmed&&oldArmed.sceneId===current().id){armed=oldArmed;overlay.classList.add("amp-placing");pinLayer.interactiveChildren=false;overlay.append(make("div","amp-placement-help","Clique no mapa • Esc para cancelar"));}
+  if(oldArmed&&oldArmed.sceneId===current().id&&tilesActive()){armed=oldArmed;overlay.classList.add("amp-placing");overlay.append(make("div","amp-placement-help","Clique no mapa • Esc para cancelar"));}
   else armed=null;
-  updateScale();
+  updateScale();syncInteraction();
 }
 class Atlas extends Base {
   static DEFAULT_OPTIONS={id:"arkhron-atlas-manager",window:{title:"Arkhron — Atlas",resizable:true},position:{width:670,height:580},classes:["amp-app"]};
@@ -197,9 +207,11 @@ Hooks.once("init",()=>{
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&armed){e.preventDefault();cancelPlacement();}});
 });
 Hooks.on("getSceneControlButtons",controls=>{
-  if(!controls.tokens?.tools)return;
-  const t=controls.tokens.tools;t["arkhron-atlas"]={name:"arkhron-atlas",title:"Arkhron — Atlas",icon:"fa-solid fa-map-location-dot",order:Object.keys(t).length,button:true,visible:true,onChange:openAtlas};
+  const t=(gm()?controls.tiles:controls.tokens)?.tools;if(!t)return;
+  t["arkhron-atlas"]={name:"arkhron-atlas",title:"Arkhron — Atlas",icon:"fa-solid fa-map-location-dot",order:Object.keys(t).length,button:true,visible:true,onChange:openAtlas};
 });
+Hooks.on("activateCanvasLayer",layer=>{if(layer!==canvas.tiles){cancelPlacement();closePopup();}syncInteraction(layer===canvas.tiles);});
+Hooks.on("deactivateTilesLayer",()=>{cancelPlacement();closePopup();if(pinLayer){pinLayer.eventMode="none";pinLayer.interactiveChildren=false;}});
 Hooks.on("canvasReady",refresh);
 Hooks.on("canvasPan",()=>{closePopup();updateScale();});
 Hooks.on("canvasTearDown",destroyOverlay);

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {normalizePin,replacePin,removePin,visiblePins,CATEGORIES,nativeIconKey,projectPoint} from "../scripts/model.mjs";
+import {normalizePin,replacePin,removePin,visiblePins,CATEGORIES,nativeIconKey,projectPoint,canInteractPins} from "../scripts/model.mjs";
 test("normalize categories, coordinates, color and size",()=>{
   const p=normalizePin({id:"test",category:"village",x:123.3,y:45.9,color:"invalid",size:999,name:"  Faren's Rest  "});
   assert.equal(p.name,"Faren's Rest");assert.equal(p.x,123);assert.equal(p.y,46);assert.equal(p.color,CATEGORIES.village.color);assert.equal(p.size,72);
@@ -35,4 +35,10 @@ test("moving preserves marker identity, metadata and icon",()=>{
   assert.equal(moved.length,1);
   assert.deepEqual(moved[0],{...previous,x:90,y:120});
   assert.deepEqual(removePin(moved,"a"),[]);
+});
+test("pins only capture pointer input for GM in tile mode",()=>{
+  assert.equal(canInteractPins(true,true,false),true);
+  assert.equal(canInteractPins(true,false,false),false);
+  assert.equal(canInteractPins(false,true,false),false);
+  assert.equal(canInteractPins(true,true,true),false);
 });

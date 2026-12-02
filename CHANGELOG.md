@@ -1,5 +1,10 @@
 # Alterações
 
+## 0.2.2
+- Interação direta exclusivamente na camada Tiles para o mestre. Pins continuam visíveis, mas não interceptam a seleção de tokens.
+- Atlas acessível pela barra Tiles (mestre) e Tokens (jogadores).
+- Posicionamento cancela ao trocar de camada.
+
 ## 0.2.1
 - Renderização dos marcos diretamente no palco PIXI, sem posicionamento DOM baseado na câmera.
 - Ações de mover e excluir no popup e editor, além das ações do Atlas.

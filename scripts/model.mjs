@@ -21,6 +21,9 @@ export function nativeIconKey(pin,icons){
 export function projectPoint(p,origin,xAxis,yAxis){
   return {x:origin.x+p.x*(xAxis.x-origin.x)+p.y*(yAxis.x-origin.x),y:origin.y+p.x*(xAxis.y-origin.y)+p.y*(yAxis.y-origin.y)};
 }
+export function canInteractPins(isGM,isTileLayer,isPlacing=false){
+  return !!isGM&&!!isTileLayer&&!isPlacing;
+}
 const bounded=(v,min,max,fallback)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):fallback;
 const clean=(v,n)=>String(v??"").trim().slice(0,n);
 export function normalizePin(raw={}){
