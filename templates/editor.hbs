@@ -36,5 +36,6 @@
     </section>
     <label class="amp-switch-row amp-publish"><span><strong><i class="fa-solid fa-eye"></i> Publicar para os jogadores</strong><small>Exibe o marcador a todos, mesmo sobre a névoa. Desmarcado: rascunho local do mestre.</small></span><input type="checkbox" name="published" {{#if published}}checked{{/if}}></label>
   </div>
+  {{#if existing}}<div class="amp-editor-actions"><button type="button" data-move><i class="fa-solid fa-arrows-up-down-left-right"></i> Mover no mapa</button><button type="button" data-delete class="amp-danger"><i class="fa-solid fa-trash"></i> Excluir marco</button></div>{{/if}}
   <footer class="amp-editor-footer"><button type="button" data-cancel>Cancelar</button><button type="submit" class="amp-primary"><i class="fa-solid fa-check"></i> Salvar marco</button></footer>
 </form>

@@ -1,4 +1,4 @@
-import {CATEGORIES,NATIVE_DEFAULTS,NATIVE_NAMES,PALETTE,nativeIconKey,projectPoint,normalizePin,replacePin,removePin,visiblePins} from "./model.mjs";
+import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins} from "./model.mjs";
 const ID="arkhron-map-pins";
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const Base=HandlebarsApplicationMixin(ApplicationV2);
@@ -9,7 +9,7 @@ const keyFor=scene=>game.world.id+":"+scene.id;
 const publicPins=scene=>scene?.getFlag(ID,"pins")??[];
 const drafts=scene=>gm()&&scene?(setting("drafts")?.[keyFor(scene)]??[]):[];
 const allPins=scene=>visiblePins(publicPins(scene),drafts(scene),gm(),true);
-let overlay,manager,armed=null,frame=0,activePopup=null,lastProjection="";
+let overlay,manager,armed=null,activePopup=null,pinLayer=null,scaleTicker=null,lastScale=0;
 const markers=new Map();
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
@@ -31,9 +31,9 @@ async function savePin(scene,pin,publish,wasPublished){
   refresh();
 }
 async function deletePin(scene,p){
-  if(!gm()||!await DialogV2.confirm({window:{title:"Excluir marcador?"},content:"<p>Excluir <strong>"+esc(p.name)+"</strong> do atlas?</p>"}))return;
+  if(!gm()||!scene||!p.id||!await DialogV2.confirm({window:{title:"Excluir marcador?"},content:"<p>Excluir <strong>"+esc(p.name)+"</strong> do atlas? Esta ação remove o marco da cena.</p>"}))return false;
   if(p.published)await scene.setFlag(ID,"pins",removePin(publicPins(scene),p.id));
-  else await writeDrafts(scene,removePin(drafts(scene),p.id));refresh();
+  else await writeDrafts(scene,removePin(drafts(scene),p.id));refresh();return true;
 }
 async function editPin(scene,p){
   if(!gm()||!scene)return;
@@ -45,7 +45,7 @@ class PinEditor extends Base{
   constructor(scene,p){super();this.scene=scene;this.original=p;this.pin=normalizePin(p);this.pin.iconKey=nativeIconKey(this.pin,nativeIcons());}
   async _prepareContext(){
     const p=this.pin;
-    return {p,published:!!this.original.published,iconPath:nativePath(p),categories:Object.entries(CATEGORIES).map(([key,c])=>({key,...c,selected:key===p.category,src:nativePath({category:key})})),icons:Object.entries(nativeIcons()).map(([key,src])=>({key,src,label:NATIVE_NAMES[key]??key,selected:key===p.iconKey})),palette:PALETTE};
+    return {p,existing:!!this.original.id,published:!!this.original.published,iconPath:nativePath(p),categories:Object.entries(CATEGORIES).map(([key,c])=>({key,...c,selected:key===p.category,src:nativePath({category:key})})),icons:Object.entries(nativeIcons()).map(([key,src])=>({key,src,label:NATIVE_NAMES[key]??key,selected:key===p.iconKey})),palette:PALETTE};
   }
   _onRender(context,options){
     super._onRender(context,options);
@@ -67,15 +67,17 @@ class PinEditor extends Base{
     for(const b of el.querySelectorAll("[data-color]"))b.addEventListener("click",()=>{color.value=b.dataset.color;refreshPreview();});
     el.querySelector("[data-browse]").addEventListener("click",()=>{const Picker=foundry.applications.apps.FilePicker;new Picker({type:"image",current:f.elements.image.value,callback:path=>{f.elements.image.value=path;}}).render({force:true});});
     el.querySelector("[data-cancel]").addEventListener("click",()=>this.close());
+    el.querySelector("[data-move]")?.addEventListener("click",async()=>{if(current()?.id!==this.scene.id)return;await this.close();startPlacement(this.original);});
+    el.querySelector("[data-delete]")?.addEventListener("click",async()=>{if(await deletePin(this.scene,this.original))await this.close();});
     f.addEventListener("submit",async e=>{e.preventDefault();if(!f.reportValidity()||!gm())return;const data=new FormData(f);const pin=normalizePin({...this.pin,...Object.fromEntries(data),label:f.elements.label.checked,id:this.original.id||foundry.utils.randomID()});await savePin(this.scene,pin,f.elements.published.checked,!!this.original.published);await this.close();});
     refreshPreview();
   }
 }
-function cancelPlacement(){armed=null;overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();}
+function cancelPlacement(){armed=null;overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();if(pinLayer)pinLayer.interactiveChildren=true;}
 function startPlacement(existing=null){
   if(!gm()||!current())return;
   if(!overlay)buildOverlay();if(!overlay)return;
-  cancelPlacement();armed={sceneId:current().id,existing};overlay.classList.add("amp-placing");
+  cancelPlacement();closePopup();armed={sceneId:current().id,existing};overlay.classList.add("amp-placing");if(pinLayer)pinLayer.interactiveChildren=false;
   const help=make("div","amp-placement-help",existing?"Escolha a nova posição • Esc para cancelar":"Clique no mapa para criar um ponto • Esc para cancelar");overlay.append(help);
   manager?.close();
 }
@@ -84,63 +86,78 @@ async function place(event){
   event.preventDefault();event.stopPropagation();
   const mode=armed,scene=current();cancelPlacement();
   if(!scene||scene.id!==mode.sceneId)return;
-  const pos=canvas.canvasCoordinatesFromClient({x:event.clientX,y:event.clientY});
+  const point=new PIXI.Point();const events=canvas.app.renderer.events;
+  if(events?.mapPositionToPoint)events.mapPositionToPoint(point,event.clientX,event.clientY);
+  const pos=events?.mapPositionToPoint?canvas.stage.toLocal(point):canvas.canvasCoordinatesFromClient({x:event.clientX,y:event.clientY});
   if(mode.existing){await savePin(scene,{...mode.existing,x:pos.x,y:pos.y},mode.existing.published,mode.existing.published);return;}
   await editPin(scene,{...pos,name:"",category:"village",published:false});
 }
 function closePopup(){activePopup?.remove();activePopup=null;}
-function showPopup(pin,button){
-  closePopup();const popup=make("section","amp-popup");const point=canvas.clientCoordinatesFromCanvas({x:pin.x,y:pin.y});const pos=button?.getBoundingClientRect()??{right:point.x,top:point.y};
+function showPopup(pin,event){
+  closePopup();const popup=make("section","amp-popup");const point=event?.nativeEvent?{x:event.nativeEvent.clientX,y:event.nativeEvent.clientY}:canvas.clientCoordinatesFromCanvas({x:pin.x,y:pin.y});const pos={right:point.x,top:point.y};
   const heading=make("div","amp-popup-head");heading.append(pinIcon(pin),make("strong","",pin.name));const close=make("button","amp-close","×");close.type="button";close.addEventListener("click",closePopup);heading.append(close);popup.append(heading);
   popup.append(make("small","amp-popup-type",CATEGORIES[pin.category].label));
   if(pin.image&&!/^(?:javascript|data|file):/i.test(pin.image)){const img=make("img","amp-popup-image");img.src=pin.image;img.alt=pin.name;img.addEventListener("error",()=>img.remove());popup.append(img);}
   if(pin.description)popup.append(make("p","amp-popup-description",pin.description));
   if(gm()){
-    const edit=make("button","amp-popup-edit","Editar marcador");edit.type="button";edit.addEventListener("click",()=>{closePopup();editPin(current(),pin);});popup.append(edit);
+    const actions=make("div","amp-popup-actions");
+    for(const [label,cls,action] of [["Editar","fa-pen",()=>editPin(current(),pin)],["Mover","fa-arrows-up-down-left-right",()=>startPlacement(pin)],["Excluir","fa-trash",()=>deletePin(current(),pin)]]){
+      const b=make("button",cls==="fa-trash"?"amp-danger":"");b.type="button";b.append(icon(cls),document.createTextNode(" "+label));b.addEventListener("click",()=>{closePopup();action();});actions.append(b);
+    }
+    popup.append(actions);
   }
   document.body.append(popup);activePopup=popup;
   const w=popup.offsetWidth,h=popup.offsetHeight;
   popup.style.left=Math.max(6,Math.min(innerWidth-w-6,pos.right+10))+"px";popup.style.top=Math.max(6,Math.min(innerHeight-h-6,pos.top))+"px";
 }
-function schedulePositions(){
-  if(frame)return;
-  frame=requestAnimationFrame(()=>{frame=0;if(!overlay)return;positionMarkers();schedulePositions();});
+// Marker positions are native scene coordinates, never re-projected into DOM pixels.
+// Only the visual scale is adjusted so labels remain legible across zoom levels.
+function updateScale(){
+  if(!pinLayer||!canvas?.ready)return;
+  const zoom=Math.abs(canvas.stage.scale.x)||1;if(zoom===lastScale)return;
+  lastScale=zoom;for(const {node} of markers.values())node.scale.set(1/zoom);
 }
-function positionMarkers(){
-  if(!overlay||!canvas?.ready||!markers.size)return;
-  // Dragging and animated pan may change the camera between canvasPan hooks.
-  // Sample its live affine transform every frame, including during drag/zoom.
-  const origin=canvas.clientCoordinatesFromCanvas({x:0,y:0}),xAxis=canvas.clientCoordinatesFromCanvas({x:1,y:0}),yAxis=canvas.clientCoordinatesFromCanvas({x:0,y:1});
-  const signature=[origin.x,origin.y,xAxis.x,xAxis.y,yAxis.x,yAxis.y,innerWidth,innerHeight].join(",");
-  if(signature===lastProjection)return;
-  lastProjection=signature;closePopup();
-  for(const {button,pin} of markers.values()){
-    const p=projectPoint(pin,origin,xAxis,yAxis);
-    button.style.left=p.x+"px";button.style.top=p.y+"px";
-    button.hidden=p.x<0||p.y<0||p.x>innerWidth||p.y>innerHeight;
+function destroyLayer(){
+  if(scaleTicker){scaleTicker.remove(updateScale);scaleTicker=null;}
+  if(pinLayer){pinLayer.parent?.removeChild(pinLayer);if(!pinLayer.destroyed)pinLayer.destroy({children:true});pinLayer=null;}
+  markers.clear();lastScale=0;
+}
+function createMarker(pin,layer){
+  const node=new PIXI.Container();node.position.set(pin.x,pin.y);node.eventMode="static";node.cursor="pointer";
+  const r=pin.size/2,color=parseInt(pin.color.slice(1),16);
+  const badge=new PIXI.Graphics();badge.lineStyle(2,color,pin.published?1:.65);badge.beginFill(0x161b22,.94);badge.drawCircle(0,0,r);badge.endFill();node.addChild(badge);
+  node.hitArea=new PIXI.Circle(0,0,r+3);
+  if(pin.label&&setting("showLabels")){
+    const text=new PIXI.Text(pin.name,{fontFamily:"Arial",fontSize:12,fontWeight:"bold",fill:0xffffff,align:"center",wordWrap:true,wordWrapWidth:180});text.anchor.set(.5,0);text.position.set(0,r+6);
+    const label=new PIXI.Graphics();label.beginFill(0x11151b,.86);label.drawRoundedRect(-text.width/2-5,r+3,text.width+10,text.height+6,4);label.endFill();node.addChild(label,text);
+    node.hitArea=new PIXI.Rectangle(Math.min(-r,-text.width/2-5),-r,Math.max(r*2,text.width+10),r*2+text.height+10);
   }
+  node.alpha=pin.published?1:.75;
+  node.on("pointerdown",e=>{if(e.button===0&&!armed)e.stopPropagation();});
+  node.on("pointertap",e=>{if(e.button!==0||armed)return;e.stopPropagation();if(gm()&&e.shiftKey)startPlacement(pin);else showPopup(pin,e);});
+  node.on("rightclick",e=>{if(!gm()||armed)return;e.stopPropagation();showPopup(pin,e);});
+  node.scale.set(1/(Math.abs(canvas.stage.scale.x)||1));layer.addChild(node);markers.set(pin.id,{node,pin});
+  const path=nativePath(pin);
+  if(path)foundry.canvas.loadTexture(path).then(texture=>{
+    if(node.destroyed||layer!==pinLayer||!texture)return;
+    const sprite=new PIXI.Sprite(texture);sprite.anchor.set(.5);const factor=pin.size*.65/Math.max(texture.width,texture.height,1);sprite.scale.set(factor);sprite.eventMode="none";node.addChildAt(sprite,1);
+  }).catch(err=>console.warn(ID,"Não foi possível carregar ícone",path,err));
 }
-function destroyOverlay(){cancelPlacement();closePopup();overlay?.remove();overlay=null;markers.clear();if(frame)cancelAnimationFrame(frame);frame=0;lastProjection="";}
+function destroyOverlay(){cancelPlacement();closePopup();overlay?.remove();overlay=null;destroyLayer();}
 function buildOverlay(){
   if(!canvas?.ready||!current()){destroyOverlay();return;}
   closePopup();
   const oldArmed=armed;
-  overlay?.remove();markers.clear();lastProjection="";
+  overlay?.remove();destroyLayer();
   overlay=make("div","amp-overlay");overlay.id="arkhron-map-pins-overlay";document.body.append(overlay);
   overlay.addEventListener("pointerdown",event=>{if(armed)event.stopPropagation();},true);
   overlay.addEventListener("click",place,true);
-  for(const pin of visiblePins(publicPins(current()),drafts(current()),gm(),setting("showPins"))){
-    const button=make("button","amp-marker"+(pin.published?"":" amp-draft"));button.type="button";button.setAttribute("aria-label",pin.name);button.style.setProperty("--amp-color",pin.color);button.style.setProperty("--amp-size",pin.size+"px");
-    const badge=make("span","amp-badge");badge.append(pinIcon(pin));button.append(badge);
-    if(pin.label&&setting("showLabels"))button.append(make("span","amp-label",pin.name));
-    button.addEventListener("pointerdown",e=>{if(!armed)e.stopPropagation();});
-    button.addEventListener("click",e=>{if(armed)return;e.stopPropagation();showPopup(pin,button);});
-    button.addEventListener("contextmenu",e=>{if(!gm()||armed)return;e.preventDefault();e.stopPropagation();editPin(current(),pin);});
-    overlay.append(button);markers.set(pin.id,{button,pin});
-  }
-  if(oldArmed&&oldArmed.sceneId===current().id){armed=oldArmed;overlay.classList.add("amp-placing");overlay.append(make("div","amp-placement-help","Clique no mapa • Esc para cancelar"));}
+  pinLayer=new PIXI.Container();pinLayer.name=ID;pinLayer.eventMode="passive";pinLayer.zIndex=1000000;canvas.stage.addChild(pinLayer);
+  for(const pin of visiblePins(publicPins(current()),drafts(current()),gm(),setting("showPins")))createMarker(pin,pinLayer);
+  scaleTicker=canvas.app.ticker;scaleTicker.add(updateScale,null,25);
+  if(oldArmed&&oldArmed.sceneId===current().id){armed=oldArmed;overlay.classList.add("amp-placing");pinLayer.interactiveChildren=false;overlay.append(make("div","amp-placement-help","Clique no mapa • Esc para cancelar"));}
   else armed=null;
-  positionMarkers();schedulePositions();
+  updateScale();
 }
 class Atlas extends Base {
   static DEFAULT_OPTIONS={id:"arkhron-atlas-manager",window:{title:"Arkhron — Atlas",resizable:true},position:{width:670,height:580},classes:["amp-app"]};
@@ -162,7 +179,7 @@ class Atlas extends Base {
     for(const b of el.querySelectorAll("[data-action]"))b.addEventListener("click",async()=>{
       const scene=current(),pin=allPins(scene).find(p=>p.id===b.closest("[data-pin]")?.dataset.pin);if(!pin)return;
       const action=b.dataset.action;
-      if(action==="focus"){await canvas.animatePan({x:pin.x,y:pin.y});positionMarkers();showPopup(pin,markers.get(pin.id)?.button);return;}
+      if(action==="focus"){await canvas.animatePan({x:pin.x,y:pin.y});showPopup(pin);return;}
       if(!gm())return;
       if(action==="edit")await editPin(scene,pin);
       if(action==="move")startPlacement(pin);
@@ -178,14 +195,13 @@ Hooks.once("init",()=>{
   game.settings.register(ID,"drafts",{scope:"client",config:false,type:Object,default:{},onChange:refresh});
   game.keybindings.register(ID,"atlas",{name:"Abrir Atlas",editable:[{key:"KeyM",modifiers:["Alt"]}],onDown:()=>{openAtlas();return true;}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&armed){e.preventDefault();cancelPlacement();}});
-  window.addEventListener("resize",schedulePositions);
 });
 Hooks.on("getSceneControlButtons",controls=>{
   if(!controls.tokens?.tools)return;
   const t=controls.tokens.tools;t["arkhron-atlas"]={name:"arkhron-atlas",title:"Arkhron — Atlas",icon:"fa-solid fa-map-location-dot",order:Object.keys(t).length,button:true,visible:true,onChange:openAtlas};
 });
 Hooks.on("canvasReady",refresh);
-Hooks.on("canvasPan",()=>{closePopup();schedulePositions();});
+Hooks.on("canvasPan",()=>{closePopup();updateScale();});
 Hooks.on("canvasTearDown",destroyOverlay);
 Hooks.on("updateScene",scene=>{if(scene.id===current()?.id)refresh();});
 Hooks.once("ready",()=>{game.modules.get(ID).api={openAtlas};if(canvas?.ready)refresh();});

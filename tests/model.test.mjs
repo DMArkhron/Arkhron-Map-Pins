@@ -29,3 +29,10 @@ test("camera translation and zoom change screen coordinates without moving pin",
   assert.deepEqual(projectPoint(pin,{x:-10,y:50},{x:-8,y:50},{x:-10,y:52}),{x:190,y:450});
   assert.deepEqual(pin,{x:100,y:200});
 });
+test("moving preserves marker identity, metadata and icon",()=>{
+  const previous=normalizePin({id:"a",name:"Vila",category:"village",x:10,y:20,iconKey:"Village",description:"Público"});
+  const moved=replacePin([previous],{...previous,x:90,y:120});
+  assert.equal(moved.length,1);
+  assert.deepEqual(moved[0],{...previous,x:90,y:120});
+  assert.deepEqual(removePin(moved,"a"),[]);
+});

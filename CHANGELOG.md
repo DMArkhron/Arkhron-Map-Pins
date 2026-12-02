@@ -1,5 +1,10 @@
 # Alterações
 
+## 0.2.1
+- Renderização dos marcos diretamente no palco PIXI, sem posicionamento DOM baseado na câmera.
+- Ações de mover e excluir no popup e editor, além das ações do Atlas.
+- Shift + clique para reposicionar rapidamente, Escape para cancelar e confirmação de exclusão.
+
 ## 0.2.0
 - Sincronização contínua com a transformação da câmera durante pan, zoom e arraste.
 - Editor visual com prévia ao vivo, categorias em cartões, paleta, slider e seletor de imagem.
