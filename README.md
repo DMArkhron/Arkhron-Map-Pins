@@ -1,4 +1,4 @@
-# Arkhron — Map Pins 0.1.0
+# Arkhron — Map Pins 0.2.0
 
 Atlas interativo para Foundry VTT V14, independente de sistema e de módulos externos.
 
@@ -10,15 +10,17 @@ Na tela de instalação de módulos do Foundry, cole o manifest:
 https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/module.json
 ```
 
-Alternativamente, baixe o [ZIP da versão 0.1.0](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.1.0.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Ative o módulo no mundo.
+Alternativamente, baixe o [ZIP da versão 0.2.0](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.2.0.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Ative o módulo no mundo.
 
 ## Uso
 
 - Na barra de ferramentas de Tokens, clique no botão **Arkhron — Atlas** (mapa). Atalho: Alt+M.
 - Mestre: clique em **Novo ponto**, escolha a posição no mapa, preencha nome, categoria, cor, tamanho, descrição e imagem opcional.
+- O editor possui prévia ao vivo, seleção visual de categoria, ícones SVG nativos de `CONFIG.JournalEntry.noteIcons`, paleta de cores, tamanho por slider e seletor de imagem. Pins existentes adotam automaticamente os ícones correspondentes.
 - Marque **Publicar para os jogadores** para exibir o ponto a qualquer jogador da cena. Não há necessidade de criar diário.
 - Clique em um ponto para visualizar as informações. Clique com o botão direito como mestre para editar.
 - Use o Atlas para buscar, localizar, mover, editar, publicar/ocultar e excluir marcadores.
+- A lista pode ser filtrada por categoria e visibilidade; o cabeçalho mostra contadores de locais.
 - Os jogadores podem abrir o Atlas e consultar locais publicados. Cada cliente pode alternar a exibição dos pins e nomes.
 
 Marcadores ficam visualmente independentes das ferramentas de Notas/Diário e dos tokens. São por cena, mantêm tamanho de leitura durante o zoom e ficam acima da névoa de guerra. Use rascunhos para locais ainda não descobertos. Dados publicados são salvos na cena; rascunhos são salvos apenas no navegador do mestre, não sincronizados entre máquinas ou mestres. Ocultar um local já publicado não apaga informações que jogadores já tenham visto.

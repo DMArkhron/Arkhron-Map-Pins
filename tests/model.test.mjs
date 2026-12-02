@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {normalizePin,replacePin,removePin,visiblePins,CATEGORIES} from "../scripts/model.mjs";
+import {normalizePin,replacePin,removePin,visiblePins,CATEGORIES,nativeIconKey,projectPoint} from "../scripts/model.mjs";
 test("normalize categories, coordinates, color and size",()=>{
   const p=normalizePin({id:"test",category:"village",x:123.3,y:45.9,color:"invalid",size:999,name:"  Faren's Rest  "});
   assert.equal(p.name,"Faren's Rest");assert.equal(p.x,123);assert.equal(p.y,46);assert.equal(p.color,CATEGORIES.village.color);assert.equal(p.size,72);
@@ -15,4 +15,17 @@ test("edit and remove never mutate original list",()=>{
   const a=[{id:"a",name:"City"}];
   const b=replacePin(a,{id:"a",name:"New City",category:"city"});
   assert.equal(a[0].name,"City");assert.equal(b.length,1);assert.equal(b[0].name,"New City");assert.deepEqual(removePin(b,"a"),[]);
+});
+test("existing pins use native category icons and new selections persist",()=>{
+  const icons={Village:"village.svg",Castle:"castle.svg",Bridge:"bridge.svg"};
+  assert.equal(nativeIconKey(normalizePin({category:"village"}),icons),"Village");
+  assert.equal(nativeIconKey(normalizePin({category:"village",iconKey:"Bridge"}),icons),"Bridge");
+  assert.equal(nativeIconKey(normalizePin({category:"village",iconKey:"invalid"}),icons),"Village");
+  assert.equal(replacePin([],{id:"a",iconKey:"Bridge"})[0].iconKey,"Bridge");
+});
+test("camera translation and zoom change screen coordinates without moving pin",()=>{
+  const pin={x:100,y:200};
+  assert.deepEqual(projectPoint(pin,{x:20,y:30},{x:21,y:30},{x:20,y:31}),{x:120,y:230});
+  assert.deepEqual(projectPoint(pin,{x:-10,y:50},{x:-8,y:50},{x:-10,y:52}),{x:190,y:450});
+  assert.deepEqual(pin,{x:100,y:200});
 });
