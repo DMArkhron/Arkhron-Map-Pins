@@ -238,10 +238,6 @@ Hooks.once("init",()=>{
   game.keybindings.register(ID,"atlas",{name:"Abrir Atlas",editable:[{key:"KeyM",modifiers:["Alt"]}],onDown:()=>{openAtlas();return true;}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&armed){e.preventDefault();cancelPlacement();}});
 });
-Hooks.on("getSceneControlButtons",controls=>{
-  const t=(gm()?controls.tiles:controls.tokens)?.tools;if(!t)return;
-  t["arkhron-atlas"]={name:"arkhron-atlas",title:"Arkhron — Atlas",icon:"fa-solid fa-map-location-dot",order:Object.keys(t).length,button:true,visible:true,onChange:openAtlas};
-});
 Hooks.on("activateCanvasLayer",layer=>{if(layer!==canvas.tiles){cancelPlacement();closePopup();}syncInteraction(layer===canvas.tiles);});
 Hooks.on("deactivateTilesLayer",()=>{cancelPlacement();closePopup();if(pinLayer){pinLayer.eventMode="none";pinLayer.interactiveChildren=false;}});
 Hooks.on("canvasReady",refresh);

@@ -1,5 +1,9 @@
 # Alterações
 
+## 0.2.4
+- Arkhron Hub 0.2.0 é dependência obrigatória.
+- Atalho do Atlas exclusivamente na aba Arkhron Hub; interação na camada Tiles preservada.
+
 ## 0.2.3
 - Posicionamento livre ou centralizado na célula da grade nativa, inclusive hexagonal.
 - Barra interativa ao criar ou mover, com mira de prévia e cancelamento.

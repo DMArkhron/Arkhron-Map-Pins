@@ -1,4 +1,4 @@
-# Arkhron — Map Pins 0.2.3
+# Arkhron — Map Pins 0.2.4
 
 Atlas interativo para Foundry VTT V14, independente de sistema e de módulos externos.
 
@@ -10,11 +10,11 @@ Na tela de instalação de módulos do Foundry, cole o manifest:
 https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/module.json
 ```
 
-Alternativamente, baixe o [ZIP da versão 0.2.3](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.2.3.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Ative o módulo no mundo.
+Alternativamente, baixe o [ZIP da versão 0.2.4](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.2.4.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Instale e habilite também o [Arkhron Hub](https://github.com/DMArkhron/Arkhron-Hub) 0.2.0 ou superior (dependência obrigatória).
 
 ## Uso
 
-- Mestre: na barra de Tiles, clique no botão **Arkhron — Atlas** (mapa). Jogadores: na barra de Tokens. Atalho: Alt+M.
+- Na aba **Arkhron Hub** (dragão), clique no ícone de Map Pins para abrir o Atlas. Atalho: Alt+M. A interação direta com os marcos no mapa permanece na camada Tiles.
 - Os marcos permanecem visíveis em todas as camadas, mas só recebem cliques na camada de Tiles pelo mestre. Jogadores consultam os locais pelo Atlas. Na camada Tokens, os cliques passam integralmente para o canvas.
 - Mestre: clique em **Novo ponto**, escolha a posição no mapa, preencha nome, categoria, cor, tamanho, descrição e imagem opcional.
 - O editor possui prévia ao vivo, seleção visual de categoria, ícones SVG nativos de `CONFIG.JournalEntry.noteIcons`, paleta de cores, tamanho por slider e seletor de imagem. Pins existentes adotam automaticamente os ícones correspondentes.
