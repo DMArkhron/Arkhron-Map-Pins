@@ -2,7 +2,7 @@
   "id": "arkhron-map-pins",
   "title": "Arkhron — Map Pins",
   "description": "Atlas interativo de localidades e pontos de interesse, sem necessidade de diários.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "authors": [
     {
       "name": "DM Arkhron"
@@ -20,7 +20,7 @@
         "type": "module",
         "manifest": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Hub/main/module.json",
         "compatibility": {
-          "minimum": "0.5.0"
+          "minimum": "0.6.0"
         }
       }
     ]
@@ -33,7 +33,7 @@
   ],
   "url": "https://github.com/DMArkhron/Arkhron-Map-Pins",
   "manifest": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/module.json",
-  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.3.0.zip",
+  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.3.1.zip",
   "readme": "https://github.com/DMArkhron/Arkhron-Map-Pins#readme",
   "bugs": "https://github.com/DMArkhron/Arkhron-Map-Pins/issues"
 }

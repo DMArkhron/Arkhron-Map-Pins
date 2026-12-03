@@ -235,7 +235,7 @@ class Atlas extends Base {
 }
 function openAtlas(){manager??=new Atlas();manager.render({force:true});}
 Hooks.once("init",()=>{
-  game.settings.register(ID,"language",{name:"Map Pins — Language / Idioma / Язык",hint:"Português • English • Español • Русский",scope:"client",config:true,type:String,choices:LANGUAGES,default:"pt-BR",requiresReload:true});
+  game.settings.register(ID,"language",{name:"Map Pins — Language / Idioma / Язык",hint:"Português (Brasil) • English • Español • Русский • Deutsch • Français • Italiano",scope:"client",config:true,type:String,choices:LANGUAGES,default:"pt-BR",requiresReload:true});
   Handlebars.registerHelper("ampT",tr);
   game.settings.register(ID,"placementMode",{name:tr("Posicionamento de marcos"),hint:tr("Centralizar na célula da grade ou posicionar livremente."),scope:"client",config:true,type:String,choices:{free:tr("Livre"),center:tr("Centro da grade")},default:"free"});
   game.settings.register(ID,"showPins",{name:tr("Mostrar marcadores"),hint:tr("Exibe os marcadores do atlas em todas as ferramentas da cena."),scope:"client",config:true,type:Boolean,default:true,onChange:refresh});

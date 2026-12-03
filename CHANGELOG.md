@@ -1,5 +1,9 @@
 # Alterações
 
+## 0.3.1
+- Adicionados Deutsch, Français e Italiano, completando os sete idiomas obrigatórios do ecossistema Arkhron.
+- Preferências de idioma existentes preservadas.
+
 ## 0.3.0
 - Interface em português, inglês, espanhol e russo; idioma escolhido por cliente.
 

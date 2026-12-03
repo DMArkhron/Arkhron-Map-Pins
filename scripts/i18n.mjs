@@ -1,660 +1,117 @@
-export const LANGUAGES={"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский"};
+export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
+const languageIndex=language=>Math.max(0,Object.keys(LANGUAGES).indexOf(language));
 const rows=[
-  [
-    "Idioma do módulo",
-    "Module language",
-    "Idioma del módulo",
-    "Язык модуля"
-  ],
-  [
-    "Atlas da campanha",
-    "Campaign atlas",
-    "Atlas de campaña",
-    "Атлас кампании"
-  ],
-  [
-    "pontos",
-    "points",
-    "puntos",
-    "точек"
-  ],
-  [
-    "Novo ponto",
-    "New point",
-    "Nuevo punto",
-    "Новая точка"
-  ],
-  [
-    "Locais",
-    "Locations",
-    "Lugares",
-    "Места"
-  ],
-  [
-    "Publicados",
-    "Published",
-    "Publicados",
-    "Опубликованные"
-  ],
-  [
-    "Rascunhos",
-    "Drafts",
-    "Borradores",
-    "Черновики"
-  ],
-  [
-    "Buscar local ou categoria...",
-    "Search location or category...",
-    "Buscar lugar o categoría...",
-    "Искать место или категорию..."
-  ],
-  [
-    "Buscar",
-    "Search",
-    "Buscar",
-    "Поиск"
-  ],
-  [
-    "Pins",
-    "Pins",
-    "Marcadores",
-    "Метки"
-  ],
-  [
-    "Nomes",
-    "Names",
-    "Nombres",
-    "Названия"
-  ],
-  [
-    "Filtrar por categoria",
-    "Filter by category",
-    "Filtrar por categoría",
-    "Фильтр по категории"
-  ],
-  [
-    "Todas as categorias",
-    "All categories",
-    "Todas las categorías",
-    "Все категории"
-  ],
-  [
-    "Filtrar por visibilidade",
-    "Filter by visibility",
-    "Filtrar por visibilidad",
-    "Фильтр по видимости"
-  ],
-  [
-    "Todas as visibilidades",
-    "All visibility states",
-    "Todas las visibilidades",
-    "Любая видимость"
-  ],
-  [
-    "Posicionamento",
-    "Placement",
-    "Colocación",
-    "Размещение"
-  ],
-  [
-    "Modo de posicionamento",
-    "Placement mode",
-    "Modo de colocación",
-    "Режим размещения"
-  ],
-  [
-    "Livre",
-    "Free placement",
-    "Libre",
-    "Свободно"
-  ],
-  [
-    "Centro da grade",
-    "Grid center",
-    "Centro de cuadrícula",
-    "Центр клетки"
-  ],
-  [
-    "Publicado",
-    "Published",
-    "Publicado",
-    "Опубликовано"
-  ],
-  [
-    "Rascunho local",
-    "Local draft",
-    "Borrador local",
-    "Локальный черновик"
-  ],
-  [
-    "Localizar e abrir informações",
-    "Locate and open details",
-    "Localizar y abrir información",
-    "Найти и открыть сведения"
-  ],
-  [
-    "Editar",
-    "Edit",
-    "Editar",
-    "Редактировать"
-  ],
-  [
-    "Mover",
-    "Move",
-    "Mover",
-    "Переместить"
-  ],
-  [
-    "Ocultar",
-    "Hide",
-    "Ocultar",
-    "Скрыть"
-  ],
-  [
-    "Publicar",
-    "Publish",
-    "Publicar",
-    "Опубликовать"
-  ],
-  [
-    "Excluir",
-    "Delete",
-    "Eliminar",
-    "Удалить"
-  ],
-  [
-    "Nenhum ponto cadastrado",
-    "No locations registered",
-    "No hay puntos registrados",
-    "Нет добавленных мест"
-  ],
-  [
-    "Clique em Novo ponto e escolha uma posição no mapa.",
-    "Click New point and choose a position on the map.",
-    "Pulsa Nuevo punto y elige una posición en el mapa.",
-    "Нажмите «Новая точка» и выберите место на карте."
-  ],
-  [
-    "Os locais publicados pelo mestre aparecerão aqui.",
-    "Locations published by the GM will appear here.",
-    "Aquí aparecerán los lugares publicados por el DJ.",
-    "Здесь появятся места, опубликованные ведущим."
-  ],
-  [
-    "Na camada Tiles, clique no pin para editar, mover ou excluir. Shift + clique para mover. Na camada Tokens, os pins não capturam cliques.",
-    "In the Tiles layer, click a pin to edit, move or delete. Shift-click to move. Pins do not intercept clicks on the Tokens layer.",
-    "En la capa Tiles, pulsa un marcador para editar, mover o eliminar. Mayús + clic para mover. Los marcadores no interceptan clics en Tokens.",
-    "В слое тайлов нажмите на метку для редактирования, перемещения или удаления. Shift + щелчок — перемещение. В слое токенов метки не перехватывают щелчки."
-  ],
-  [
-    "Prévia do mapa",
-    "Map preview",
-    "Vista previa del mapa",
-    "Предпросмотр карты"
-  ],
-  [
-    "Nome do local",
-    "Location name",
-    "Nombre del lugar",
-    "Название места"
-  ],
-  [
-    "Ex.: Casa da Travessia",
-    "E.g. Crossing House",
-    "Ej.: Casa del Cruce",
-    "Напр.: Дом у переправы"
-  ],
-  [
-    "Categoria",
-    "Category",
-    "Categoría",
-    "Категория"
-  ],
-  [
-    "Ícone do marcador",
-    "Marker icon",
-    "Icono del marcador",
-    "Значок метки"
-  ],
-  [
-    "Biblioteca do Foundry",
-    "Foundry library",
-    "Biblioteca de Foundry",
-    "Библиотека Foundry"
-  ],
-  [
-    "Aparência",
-    "Appearance",
-    "Apariencia",
-    "Внешний вид"
-  ],
-  [
-    "Cor",
-    "Color",
-    "Color",
-    "Цвет"
-  ],
-  [
-    "Cor personalizada",
-    "Custom color",
-    "Color personalizado",
-    "Произвольный цвет"
-  ],
-  [
-    "Tamanho",
-    "Size",
-    "Tamaño",
-    "Размер"
-  ],
-  [
-    "Mostrar nome no mapa",
-    "Show name on map",
-    "Mostrar nombre en el mapa",
-    "Показывать название на карте"
-  ],
-  [
-    "Informações do local",
-    "Location details",
-    "Información del lugar",
-    "Сведения о месте"
-  ],
-  [
-    "Descrição pública",
-    "Public description",
-    "Descripción pública",
-    "Публичное описание"
-  ],
-  [
-    "O que os jogadores sabem deste local?",
-    "What do players know about this place?",
-    "¿Qué saben los jugadores de este lugar?",
-    "Что игроки знают об этом месте?"
-  ],
-  [
-    "Imagem opcional",
-    "Optional image",
-    "Imagen opcional",
-    "Необязательное изображение"
-  ],
-  [
-    "Selecionar imagem",
-    "Select image",
-    "Seleccionar imagen",
-    "Выбрать изображение"
-  ],
-  [
-    "Publicar para os jogadores",
-    "Publish to players",
-    "Publicar para los jugadores",
-    "Опубликовать для игроков"
-  ],
-  [
-    "Exibe o marcador a todos, mesmo sobre a névoa. Desmarcado: rascunho local do mestre.",
-    "Displays the marker to everyone, even above fog. Unchecked: local GM draft.",
-    "Muestra el marcador a todos, incluso sobre la niebla. Sin marcar: borrador local del DJ.",
-    "Показывает метку всем, даже поверх тумана. Без отметки: локальный черновик ведущего."
-  ],
-  [
-    "Mover no mapa",
-    "Move on map",
-    "Mover en el mapa",
-    "Переместить на карте"
-  ],
-  [
-    "Excluir marco",
-    "Delete marker",
-    "Eliminar marcador",
-    "Удалить метку"
-  ],
-  [
-    "Cancelar",
-    "Cancel",
-    "Cancelar",
-    "Отмена"
-  ],
-  [
-    "Salvar marco",
-    "Save marker",
-    "Guardar marcador",
-    "Сохранить метку"
-  ],
-  [
-    "Excluir marcador?",
-    "Delete marker?",
-    "¿Eliminar marcador?",
-    "Удалить метку?"
-  ],
-  [
-    "Esta ação remove o marco da cena.",
-    "This removes the marker from the scene.",
-    "Esta acción elimina el marcador de la escena.",
-    "Это удалит метку со сцены."
-  ],
-  [
-    "Arkhron — Editar marco",
-    "Arkhron — Edit marker",
-    "Arkhron — Editar marcador",
-    "Arkhron — Редактировать метку"
-  ],
-  [
-    "Visível aos jogadores",
-    "Visible to players",
-    "Visible para jugadores",
-    "Видно игрокам"
-  ],
-  [
-    "Rascunho privado",
-    "Private draft",
-    "Borrador privado",
-    "Личный черновик"
-  ],
-  [
-    "Mover marco",
-    "Move marker",
-    "Mover marcador",
-    "Переместить метку"
-  ],
-  [
-    "Novo marco",
-    "New marker",
-    "Nuevo marcador",
-    "Новая метка"
-  ],
-  [
-    "Cena sem grade: posicionamento livre. Esc cancela.",
-    "Gridless scene: free placement. Esc cancels.",
-    "Escena sin cuadrícula: colocación libre. Esc cancela.",
-    "Сцена без сетки: свободное размещение. Esc — отмена."
-  ],
-  [
-    "Clique na posição desejada • Esc para cancelar",
-    "Click the desired location • Esc to cancel",
-    "Pulsa la posición deseada • Esc para cancelar",
-    "Выберите место • Esc — отмена"
-  ],
-  [
-    "Selecione a camada de Tiles para posicionar os marcos.",
-    "Select the Tiles layer to place markers.",
-    "Selecciona la capa Tiles para colocar marcadores.",
-    "Выберите слой тайлов для размещения меток."
-  ],
-  [
-    "Posicionamento de marcos",
-    "Marker placement",
-    "Colocación de marcadores",
-    "Размещение меток"
-  ],
-  [
-    "Centralizar na célula da grade ou posicionar livremente.",
-    "Snap to the cell center or place freely.",
-    "Centrar en la celda o colocar libremente.",
-    "Привязка к центру клетки или свободное размещение."
-  ],
-  [
-    "Mostrar marcadores",
-    "Show markers",
-    "Mostrar marcadores",
-    "Показывать метки"
-  ],
-  [
-    "Exibe os marcadores do atlas em todas as ferramentas da cena.",
-    "Displays atlas markers across all scene tools.",
-    "Muestra marcadores del atlas en todas las herramientas de escena.",
-    "Показывает метки атласа во всех инструментах сцены."
-  ],
-  [
-    "Mostrar nomes",
-    "Show names",
-    "Mostrar nombres",
-    "Показывать названия"
-  ],
-  [
-    "Exibe os nomes dos pontos no mapa.",
-    "Displays location names on the map.",
-    "Muestra los nombres de los lugares en el mapa.",
-    "Показывает названия мест на карте."
-  ],
-  [
-    "Abrir Atlas",
-    "Open Atlas",
-    "Abrir Atlas",
-    "Открыть атлас"
-  ],
-  [
-    "Arkhron — Atlas",
-    "Arkhron — Atlas",
-    "Arkhron — Atlas",
-    "Arkhron — Атлас"
-  ],
-  [
-    "Capital",
-    "Capital",
-    "Capital",
-    "Столица"
-  ],
-  [
-    "Cidade",
-    "City",
-    "Ciudad",
-    "Город"
-  ],
-  [
-    "Vila",
-    "Village",
-    "Aldea",
-    "Деревня"
-  ],
-  [
-    "Refúgio",
-    "Refuge",
-    "Refugio",
-    "Убежище"
-  ],
-  [
-    "Ruína",
-    "Ruin",
-    "Ruina",
-    "Руина"
-  ],
-  [
-    "Masmorra",
-    "Dungeon",
-    "Mazmorra",
-    "Подземелье"
-  ],
-  [
-    "Perigo",
-    "Danger",
-    "Peligro",
-    "Опасность"
-  ],
-  [
-    "Missão",
-    "Quest",
-    "Misión",
-    "Задание"
-  ],
-  [
-    "Mistério",
-    "Mystery",
-    "Misterio",
-    "Тайна"
-  ],
-  [
-    "Ponto de interesse",
-    "Point of interest",
-    "Punto de interés",
-    "Точка интереса"
-  ],
-  [
-    "Travessia / rota",
-    "Crossing / route",
-    "Cruce / ruta",
-    "Переправа / маршрут"
-  ],
-  [
-    "Comércio",
-    "Shop",
-    "Comercio",
-    "Торговля"
-  ],
-  [
-    "Âncora",
-    "Anchor",
-    "Ancla",
-    "Якорь"
-  ],
-  [
-    "Barril",
-    "Barrel",
-    "Barril",
-    "Бочка"
-  ],
-  [
-    "Livro",
-    "Book",
-    "Libro",
-    "Книга"
-  ],
-  [
-    "Ponte",
-    "Bridge",
-    "Puente",
-    "Мост"
-  ],
-  [
-    "Castelo",
-    "Castle",
-    "Castillo",
-    "Замок"
-  ],
-  [
-    "Caverna",
-    "Cave",
-    "Cueva",
-    "Пещера"
-  ],
-  [
-    "Baú",
-    "Chest",
-    "Cofre",
-    "Сундук"
-  ],
-  [
-    "Moedas",
-    "Coins",
-    "Monedas",
-    "Монеты"
-  ],
-  [
-    "Fogueira",
-    "Fire",
-    "Hoguera",
-    "Костёр"
-  ],
-  [
-    "Placa",
-    "Sign",
-    "Letrero",
-    "Вывеска"
-  ],
-  [
-    "Casa",
-    "House",
-    "Casa",
-    "Дом"
-  ],
-  [
-    "Montanha",
-    "Mountain",
-    "Montaña",
-    "Гора"
-  ],
-  [
-    "Árvore",
-    "Tree",
-    "Árbol",
-    "Дерево"
-  ],
-  [
-    "Obelisco",
-    "Obelisk",
-    "Obelisco",
-    "Обелиск"
-  ],
-  [
-    "Pegada",
-    "Pawprint",
-    "Huella",
-    "След"
-  ],
-  [
-    "Ruínas",
-    "Ruins",
-    "Ruinas",
-    "Руины"
-  ],
-  [
-    "Caveira",
-    "Skull",
-    "Calavera",
-    "Череп"
-  ],
-  [
-    "Estátua",
-    "Statue",
-    "Estatua",
-    "Статуя"
-  ],
-  [
-    "Espada",
-    "Sword",
-    "Espada",
-    "Меч"
-  ],
-  [
-    "Caneca",
-    "Tankard",
-    "Jarra",
-    "Кружка"
-  ],
-  [
-    "Templo",
-    "Temple",
-    "Templo",
-    "Храм"
-  ],
-  [
-    "Torre",
-    "Tower",
-    "Torre",
-    "Башня"
-  ],
-  [
-    "Armadilha",
-    "Trap",
-    "Trampa",
-    "Ловушка"
-  ],
-  [
-    "Cachoeira",
-    "Waterfall",
-    "Cascada",
-    "Водопад"
-  ],
-  [
-    "Moinho",
-    "Windmill",
-    "Molino",
-    "Мельница"
-  ],
-  [
-    "Excluir {name} do atlas? Esta ação remove o marco da cena.",
-    "Delete {name} from the atlas? This removes the marker from the scene.",
-    "¿Eliminar {name} del atlas? Esta acción elimina el marcador de la escena.",
-    "Удалить {name} из атласа? Это удалит метку со сцены."
-  ]
+["Idioma do módulo","Module language","Idioma del módulo","Язык модуля","Modulsprache","Langue du module","Lingua del modulo"],
+["Atlas da campanha","Campaign atlas","Atlas de campaña","Атлас кампании","Kampagnenatlas","Atlas de campagne","Atlante della campagna"],
+["pontos","points","puntos","точек","Punkte","points","punti"],
+["Novo ponto","New point","Nuevo punto","Новая точка","Neuer Punkt","Nouveau point","Nuovo punto"],
+["Locais","Locations","Lugares","Места","Orte","Lieux","Luoghi"],
+["Publicados","Published","Publicados","Опубликованные","Veröffentlicht","Publiés","Pubblicati"],
+["Rascunhos","Drafts","Borradores","Черновики","Entwürfe","Brouillons","Bozze"],
+["Buscar local ou categoria...","Search location or category...","Buscar lugar o categoría...","Искать место или категорию...","Ort oder Kategorie suchen...","Rechercher un lieu ou une catégorie...","Cerca luogo o categoria..."],
+["Buscar","Search","Buscar","Поиск","Suchen","Rechercher","Cerca"],
+["Pins","Pins","Marcadores","Метки","Markierungen","Marqueurs","Segnalini"],
+["Nomes","Names","Nombres","Названия","Namen","Noms","Nomi"],
+["Filtrar por categoria","Filter by category","Filtrar por categoría","Фильтр по категории","Nach Kategorie filtern","Filtrer par catégorie","Filtra per categoria"],
+["Todas as categorias","All categories","Todas las categorías","Все категории","Alle Kategorien","Toutes les catégories","Tutte le categorie"],
+["Filtrar por visibilidade","Filter by visibility","Filtrar por visibilidad","Фильтр по видимости","Nach Sichtbarkeit filtern","Filtrer par visibilité","Filtra per visibilità"],
+["Todas as visibilidades","All visibility states","Todas las visibilidades","Любая видимость","Alle Sichtbarkeiten","Toutes les visibilités","Tutte le visibilità"],
+["Posicionamento","Placement","Colocación","Размещение","Platzierung","Placement","Posizionamento"],
+["Modo de posicionamento","Placement mode","Modo de colocación","Режим размещения","Platzierungsmodus","Mode de placement","Modalità di posizionamento"],
+["Livre","Free placement","Libre","Свободно","Frei","Libre","Libero"],
+["Centro da grade","Grid center","Centro de cuadrícula","Центр клетки","Rastermitte","Centre de la case","Centro della casella"],
+["Publicado","Published","Publicado","Опубликовано","Veröffentlicht","Publié","Pubblicato"],
+["Rascunho local","Local draft","Borrador local","Локальный черновик","Lokaler Entwurf","Brouillon local","Bozza locale"],
+["Localizar e abrir informações","Locate and open details","Localizar y abrir información","Найти и открыть сведения","Lokalisieren und Details öffnen","Localiser et ouvrir les détails","Localizza e apri dettagli"],
+["Editar","Edit","Editar","Редактировать","Bearbeiten","Modifier","Modifica"],
+["Mover","Move","Mover","Переместить","Verschieben","Déplacer","Sposta"],
+["Ocultar","Hide","Ocultar","Скрыть","Ausblenden","Masquer","Nascondi"],
+["Publicar","Publish","Publicar","Опубликовать","Veröffentlichen","Publier","Pubblica"],
+["Excluir","Delete","Eliminar","Удалить","Löschen","Supprimer","Elimina"],
+["Nenhum ponto cadastrado","No locations registered","No hay puntos registrados","Нет добавленных мест","Keine Orte registriert","Aucun lieu enregistré","Nessun luogo registrato"],
+["Clique em Novo ponto e escolha uma posição no mapa.","Click New point and choose a position on the map.","Pulsa Nuevo punto y elige una posición en el mapa.","Нажмите «Новая точка» и выберите место на карте.","Klicke auf Neuer Punkt und wähle eine Position auf der Karte.","Cliquez sur Nouveau point et choisissez une position sur la carte.","Fai clic su Nuovo punto e scegli una posizione sulla mappa."],
+["Os locais publicados pelo mestre aparecerão aqui.","Locations published by the GM will appear here.","Aquí aparecerán los lugares publicados por el DJ.","Здесь появятся места, опубликованные ведущим.","Von der Spielleitung veröffentlichte Orte erscheinen hier.","Les lieux publiés par le MJ apparaîtront ici.","I luoghi pubblicati dal GM appariranno qui."],
+["Na camada Tiles, clique no pin para editar, mover ou excluir. Shift + clique para mover. Na camada Tokens, os pins não capturam cliques.","In the Tiles layer, click a pin to edit, move or delete. Shift-click to move. Pins do not intercept clicks on the Tokens layer.","En la capa Tiles, pulsa un marcador para editar, mover o eliminar. Mayús + clic para mover. Los marcadores no interceptan clics en Tokens.","В слое тайлов нажмите на метку для редактирования, перемещения или удаления. Shift + щелчок — перемещение. В слое токенов метки не перехватывают щелчки.","Klicke in der Tiles-Ebene auf eine Markierung zum Bearbeiten, Verschieben oder Löschen. Umschalt-Klick zum Verschieben. In der Token-Ebene fangen Markierungen keine Klicks ab.","Dans la couche Tuiles, cliquez sur un marqueur pour le modifier, le déplacer ou le supprimer. Maj + clic pour déplacer. Dans la couche Jetons, les marqueurs n’interceptent pas les clics.","Nel livello Tessere, fai clic su un segnalino per modificarlo, spostarlo o eliminarlo. Maiusc + clic per spostare. Nel livello Token i segnalini non intercettano i clic."],
+["Prévia do mapa","Map preview","Vista previa del mapa","Предпросмотр карты","Kartenvorschau","Aperçu de la carte","Anteprima mappa"],
+["Nome do local","Location name","Nombre del lugar","Название места","Ortsname","Nom du lieu","Nome del luogo"],
+["Ex.: Casa da Travessia","E.g. Crossing House","Ej.: Casa del Cruce","Напр.: Дом у переправы","Z. B. Haus an der Furt","Ex. : maison du passage","Es.: casa del guado"],
+["Categoria","Category","Categoría","Категория","Kategorie","Catégorie","Categoria"],
+["Ícone do marcador","Marker icon","Icono del marcador","Значок метки","Markierungssymbol","Icône du marqueur","Icona del segnalino"],
+["Biblioteca do Foundry","Foundry library","Biblioteca de Foundry","Библиотека Foundry","Foundry-Bibliothek","Bibliothèque de Foundry","Libreria di Foundry"],
+["Aparência","Appearance","Apariencia","Внешний вид","Aussehen","Apparence","Aspetto"],
+["Cor","Color","Color","Цвет","Farbe","Couleur","Colore"],
+["Cor personalizada","Custom color","Color personalizado","Произвольный цвет","Benutzerdefinierte Farbe","Couleur personnalisée","Colore personalizzato"],
+["Tamanho","Size","Tamaño","Размер","Größe","Taille","Dimensione"],
+["Mostrar nome no mapa","Show name on map","Mostrar nombre en el mapa","Показывать название на карте","Name auf der Karte anzeigen","Afficher le nom sur la carte","Mostra nome sulla mappa"],
+["Informações do local","Location details","Información del lugar","Сведения о месте","Ortsinformationen","Informations sur le lieu","Informazioni sul luogo"],
+["Descrição pública","Public description","Descripción pública","Публичное описание","Öffentliche Beschreibung","Description publique","Descrizione pubblica"],
+["O que os jogadores sabem deste local?","What do players know about this place?","¿Qué saben los jugadores de este lugar?","Что игроки знают об этом месте?","Was wissen die Spieler über diesen Ort?","Que savent les joueurs de ce lieu ?","Cosa sanno i giocatori di questo luogo?"],
+["Imagem opcional","Optional image","Imagen opcional","Необязательное изображение","Optionales Bild","Image facultative","Immagine facoltativa"],
+["Selecionar imagem","Select image","Seleccionar imagen","Выбрать изображение","Bild auswählen","Sélectionner une image","Seleziona immagine"],
+["Publicar para os jogadores","Publish to players","Publicar para los jugadores","Опубликовать для игроков","Für Spieler veröffentlichen","Publier pour les joueurs","Pubblica per i giocatori"],
+["Exibe o marcador a todos, mesmo sobre a névoa. Desmarcado: rascunho local do mestre.","Displays the marker to everyone, even above fog. Unchecked: local GM draft.","Muestra el marcador a todos, incluso sobre la niebla. Sin marcar: borrador local del DJ.","Показывает метку всем, даже поверх тумана. Без отметки: локальный черновик ведущего.","Zeigt die Markierung allen an, auch über dem Nebel. Nicht aktiviert: lokaler Entwurf der Spielleitung.","Affiche le marqueur à tous, même au-dessus du brouillard. Non coché : brouillon local du MJ.","Mostra il segnalino a tutti, anche sopra la nebbia. Non selezionato: bozza locale del GM."],
+["Mover no mapa","Move on map","Mover en el mapa","Переместить на карте","Auf der Karte verschieben","Déplacer sur la carte","Sposta sulla mappa"],
+["Excluir marco","Delete marker","Eliminar marcador","Удалить метку","Markierung löschen","Supprimer le marqueur","Elimina segnalino"],
+["Cancelar","Cancel","Cancelar","Отмена","Abbrechen","Annuler","Annulla"],
+["Salvar marco","Save marker","Guardar marcador","Сохранить метку","Markierung speichern","Enregistrer le marqueur","Salva segnalino"],
+["Excluir marcador?","Delete marker?","¿Eliminar marcador?","Удалить метку?","Markierung löschen?","Supprimer le marqueur ?","Eliminare il segnalino?"],
+["Esta ação remove o marco da cena.","This removes the marker from the scene.","Esta acción elimina el marcador de la escena.","Это удалит метку со сцены.","Dies entfernt die Markierung aus der Szene.","Cela retire le marqueur de la scène.","Questo rimuove il segnalino dalla scena."],
+["Arkhron — Editar marco","Arkhron — Edit marker","Arkhron — Editar marcador","Arkhron — Редактировать метку","Arkhron — Markierung bearbeiten","Arkhron — Modifier le marqueur","Arkhron — Modifica segnalino"],
+["Visível aos jogadores","Visible to players","Visible para jugadores","Видно игрокам","Für Spieler sichtbar","Visible pour les joueurs","Visibile ai giocatori"],
+["Rascunho privado","Private draft","Borrador privado","Личный черновик","Privater Entwurf","Brouillon privé","Bozza privata"],
+["Mover marco","Move marker","Mover marcador","Переместить метку","Markierung verschieben","Déplacer le marqueur","Sposta segnalino"],
+["Novo marco","New marker","Nuevo marcador","Новая метка","Neue Markierung","Nouveau marqueur","Nuovo segnalino"],
+["Cena sem grade: posicionamento livre. Esc cancela.","Gridless scene: free placement. Esc cancels.","Escena sin cuadrícula: colocación libre. Esc cancela.","Сцена без сетки: свободное размещение. Esc — отмена.","Szene ohne Raster: freie Platzierung. Esc bricht ab.","Scène sans grille : placement libre. Échap annule.","Scena senza griglia: posizionamento libero. Esc annulla."],
+["Clique na posição desejada • Esc para cancelar","Click the desired location • Esc to cancel","Pulsa la posición deseada • Esc para cancelar","Выберите место • Esc — отмена","Gewünschte Position anklicken • Esc zum Abbrechen","Cliquez sur la position souhaitée • Échap pour annuler","Fai clic sulla posizione desiderata • Esc per annullare"],
+["Selecione a camada de Tiles para posicionar os marcos.","Select the Tiles layer to place markers.","Selecciona la capa Tiles para colocar marcadores.","Выберите слой тайлов для размещения меток.","Wähle die Tiles-Ebene, um Markierungen zu platzieren.","Sélectionnez la couche Tuiles pour placer les marqueurs.","Seleziona il livello Tessere per posizionare i segnalini."],
+["Posicionamento de marcos","Marker placement","Colocación de marcadores","Размещение меток","Markierungsplatzierung","Placement des marqueurs","Posizionamento dei segnalini"],
+["Centralizar na célula da grade ou posicionar livremente.","Snap to the cell center or place freely.","Centrar en la celda o colocar libremente.","Привязка к центру клетки или свободное размещение.","An der Rastermitte ausrichten oder frei platzieren.","Aligner au centre de la case ou placer librement.","Allinea al centro della casella o posiziona liberamente."],
+["Mostrar marcadores","Show markers","Mostrar marcadores","Показывать метки","Markierungen anzeigen","Afficher les marqueurs","Mostra segnalini"],
+["Exibe os marcadores do atlas em todas as ferramentas da cena.","Displays atlas markers across all scene tools.","Muestra marcadores del atlas en todas las herramientas de escena.","Показывает метки атласа во всех инструментах сцены.","Zeigt Atlasmarkierungen in allen Szenenwerkzeugen an.","Affiche les marqueurs de l’atlas dans tous les outils de scène.","Mostra i segnalini dell’atlante in tutti gli strumenti della scena."],
+["Mostrar nomes","Show names","Mostrar nombres","Показывать названия","Namen anzeigen","Afficher les noms","Mostra nomi"],
+["Exibe os nomes dos pontos no mapa.","Displays location names on the map.","Muestra los nombres de los lugares en el mapa.","Показывает названия мест на карте.","Zeigt Ortsnamen auf der Karte an.","Affiche les noms des lieux sur la carte.","Mostra i nomi dei luoghi sulla mappa."],
+["Abrir Atlas","Open Atlas","Abrir Atlas","Открыть атлас","Atlas öffnen","Ouvrir l’atlas","Apri atlante"],
+["Arkhron — Atlas","Arkhron — Atlas","Arkhron — Atlas","Arkhron — Атлас","Arkhron — Atlas","Arkhron — Atlas","Arkhron — Atlante"],
+["Capital","Capital","Capital","Столица","Hauptstadt","Capitale","Capitale"],
+["Cidade","City","Ciudad","Город","Stadt","Ville","Città"],
+["Vila","Village","Aldea","Деревня","Dorf","Village","Villaggio"],
+["Refúgio","Refuge","Refugio","Убежище","Zuflucht","Refuge","Rifugio"],
+["Ruína","Ruin","Ruina","Руина","Ruine","Ruine","Rovina"],
+["Masmorra","Dungeon","Mazmorra","Подземелье","Verlies","Donjon","Dungeon"],
+["Perigo","Danger","Peligro","Опасность","Gefahr","Danger","Pericolo"],
+["Missão","Quest","Misión","Задание","Auftrag","Quête","Missione"],
+["Mistério","Mystery","Misterio","Тайна","Geheimnis","Mystère","Mistero"],
+["Ponto de interesse","Point of interest","Punto de interés","Точка интереса","Interessanter Ort","Point d’intérêt","Punto di interesse"],
+["Travessia / rota","Crossing / route","Cruce / ruta","Переправа / маршрут","Übergang / Route","Passage / itinéraire","Passaggio / percorso"],
+["Comércio","Shop","Comercio","Торговля","Geschäft","Commerce","Negozio"],
+["Âncora","Anchor","Ancla","Якорь","Anker","Ancre","Ancora"],
+["Barril","Barrel","Barril","Бочка","Fass","Tonneau","Barile"],
+["Livro","Book","Libro","Книга","Buch","Livre","Libro"],
+["Ponte","Bridge","Puente","Мост","Brücke","Pont","Ponte"],
+["Castelo","Castle","Castillo","Замок","Burg","Château","Castello"],
+["Caverna","Cave","Cueva","Пещера","Höhle","Grotte","Grotta"],
+["Baú","Chest","Cofre","Сундук","Truhe","Coffre","Forziere"],
+["Moedas","Coins","Monedas","Монеты","Münzen","Pièces","Monete"],
+["Fogueira","Fire","Hoguera","Костёр","Lagerfeuer","Feu de camp","Falò"],
+["Placa","Sign","Letrero","Вывеска","Schild","Enseigne","Insegna"],
+["Casa","House","Casa","Дом","Haus","Maison","Casa"],
+["Montanha","Mountain","Montaña","Гора","Berg","Montagne","Montagna"],
+["Árvore","Tree","Árbol","Дерево","Baum","Arbre","Albero"],
+["Obelisco","Obelisk","Obelisco","Обелиск","Obelisk","Obélisque","Obelisco"],
+["Pegada","Pawprint","Huella","След","Pfotenabdruck","Empreinte de patte","Impronta"],
+["Ruínas","Ruins","Ruinas","Руины","Ruinen","Ruines","Rovine"],
+["Caveira","Skull","Calavera","Череп","Schädel","Crâne","Teschio"],
+["Estátua","Statue","Estatua","Статуя","Statue","Statue","Statua"],
+["Espada","Sword","Espada","Меч","Schwert","Épée","Spada"],
+["Caneca","Tankard","Jarra","Кружка","Krug","Chope","Boccale"],
+["Templo","Temple","Templo","Храм","Tempel","Temple","Tempio"],
+["Torre","Tower","Torre","Башня","Turm","Tour","Torre"],
+["Armadilha","Trap","Trampa","Ловушка","Falle","Piège","Trappola"],
+["Cachoeira","Waterfall","Cascada","Водопад","Wasserfall","Cascade","Cascata"],
+["Moinho","Windmill","Molino","Мельница","Windmühle","Moulin","Mulino"],
+["Excluir {name} do atlas? Esta ação remove o marco da cena.","Delete {name} from the atlas? This removes the marker from the scene.","¿Eliminar {name} del atlas? Esta acción elimina el marcador de la escena.","Удалить {name} из атласа? Это удалит метку со сцены.","{name} aus dem Atlas löschen? Dies entfernt die Markierung aus der Szene.","Supprimer {name} de l’atlas ? Cela retire le marqueur de la scène.","Eliminare {name} dall’atlante? Questo rimuove il segnalino dalla scena."]
 ];
 const dictionary=new Map(rows.map(r=>[r[0],r]));
-export function translate(key,language="pt-BR"){return dictionary.get(key)?.[{"pt-BR":0,en:1,es:2,ru:3}[language]??0]??key;}
-export const translationKeys=Object.freeze(rows.map(r=>r[0]));
+export const translationKeys=Object.freeze([...dictionary.keys()]);
+export function translate(key,language="pt-BR"){return dictionary.get(key)?.[languageIndex(language)]??key;}
+export function hasTranslation(key,language){return Object.hasOwn(LANGUAGES,language)&&typeof dictionary.get(key)?.[languageIndex(language)]==="string"&&!!dictionary.get(key)[languageIndex(language)].trim();}
