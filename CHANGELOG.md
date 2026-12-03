@@ -1,5 +1,8 @@
 # Alterações
 
+## 0.3.0
+- Interface em português, inglês, espanhol e russo; idioma escolhido por cliente.
+
 ## 0.2.4
 - Arkhron Hub 0.2.0 é dependência obrigatória.
 - Atalho do Atlas exclusivamente na aba Arkhron Hub; interação na camada Tiles preservada.

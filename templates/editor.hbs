@@ -1,41 +1,41 @@
 <form class="amp-editor" autocomplete="off">
   <div class="amp-editor-body">
     <section class="amp-preview-panel">
-      <div class="amp-preview-caption"><i class="fa-solid fa-eye"></i> Prévia do mapa</div>
+      <div class="amp-preview-caption"><i class="fa-solid fa-eye"></i> {{ampT "Prévia do mapa"}}</div>
       <div class="amp-preview-pin" data-preview style="--amp-color:{{p.color}};--amp-size:{{p.size}}px">
         <span class="amp-preview-badge"><img class="amp-native-icon" src="{{iconPath}}" alt=""></span>
         <span class="amp-preview-name">{{p.name}}</span>
       </div>
       <small data-visibility-text></small>
     </section>
-    <label class="amp-field">Nome do local<input name="name" required maxlength="120" value="{{p.name}}" placeholder="Ex.: Casa da Travessia"></label>
+    <label class="amp-field">{{ampT "Nome do local"}}<input name="name" required maxlength="120" value="{{p.name}}" placeholder="{{ampT "Ex.: Casa da Travessia"}}"></label>
     <section class="amp-editor-section">
-      <h3>Categoria</h3>
+      <h3>{{ampT "Categoria"}}</h3>
       <input type="hidden" name="category" value="{{p.category}}">
       <div class="amp-category-grid">
         {{#each categories}}<button type="button" data-category="{{key}}" aria-pressed="{{selected}}" title="{{label}}"><img class="amp-native-icon" src="{{src}}" alt=""><span>{{label}}</span></button>{{/each}}
       </div>
     </section>
     <section class="amp-editor-section">
-      <h3>Ícone do marcador <small>Biblioteca do Foundry</small></h3>
+      <h3>{{ampT "Ícone do marcador"}} <small>{{ampT "Biblioteca do Foundry"}}</small></h3>
       <input type="hidden" name="iconKey" value="{{p.iconKey}}">
       <div class="amp-icon-grid">
         {{#each icons}}<button type="button" data-icon="{{key}}" title="{{label}}" aria-label="{{label}}" aria-pressed="{{selected}}"><img class="amp-native-icon" src="{{src}}" alt=""></button>{{/each}}
       </div>
     </section>
     <section class="amp-editor-section">
-      <h3>Aparência</h3>
-      <div class="amp-palette">{{#each palette}}<button type="button" data-color="{{this}}" style="--swatch:{{this}}" title="{{this}}" aria-label="Cor {{this}}"></button>{{/each}}<input name="color" type="color" value="{{p.color}}" title="Cor personalizada"></div>
-      <label class="amp-size-field">Tamanho <input type="range" name="size" min="18" max="72" value="{{p.size}}"><output data-size-value>{{p.size}} px</output></label>
-      <label class="amp-switch-row"><span><i class="fa-solid fa-tag"></i> Mostrar nome no mapa</span><input type="checkbox" name="label" {{#if p.label}}checked{{/if}}></label>
+      <h3>{{ampT "Aparência"}}</h3>
+      <div class="amp-palette">{{#each palette}}<button type="button" data-color="{{this}}" style="--swatch:{{this}}" title="{{this}}" aria-label="{{ampT "Cor"}} {{this}}"></button>{{/each}}<input name="color" type="color" value="{{p.color}}" title="{{ampT "Cor personalizada"}}"></div>
+      <label class="amp-size-field">{{ampT "Tamanho"}} <input type="range" name="size" min="18" max="72" value="{{p.size}}"><output data-size-value>{{p.size}} px</output></label>
+      <label class="amp-switch-row"><span><i class="fa-solid fa-tag"></i> {{ampT "Mostrar nome no mapa"}}</span><input type="checkbox" name="label" {{#if p.label}}checked{{/if}}></label>
     </section>
     <section class="amp-editor-section">
-      <h3>Informações do local</h3>
-      <label class="amp-field">Descrição pública<textarea name="description" rows="4" maxlength="4000" placeholder="O que os jogadores sabem deste local?">{{p.description}}</textarea></label>
-      <label class="amp-field">Imagem opcional<span class="amp-image-field"><input name="image" value="{{p.image}}" maxlength="500" placeholder="worlds/..."><button type="button" data-browse title="Selecionar imagem"><i class="fa-solid fa-folder-open"></i></button></span></label>
+      <h3>{{ampT "Informações do local"}}</h3>
+      <label class="amp-field">{{ampT "Descrição pública"}}<textarea name="description" rows="4" maxlength="4000" placeholder="{{ampT "O que os jogadores sabem deste local?"}}">{{p.description}}</textarea></label>
+      <label class="amp-field">{{ampT "Imagem opcional"}}<span class="amp-image-field"><input name="image" value="{{p.image}}" maxlength="500" placeholder="worlds/..."><button type="button" data-browse title="{{ampT "Selecionar imagem"}}"><i class="fa-solid fa-folder-open"></i></button></span></label>
     </section>
-    <label class="amp-switch-row amp-publish"><span><strong><i class="fa-solid fa-eye"></i> Publicar para os jogadores</strong><small>Exibe o marcador a todos, mesmo sobre a névoa. Desmarcado: rascunho local do mestre.</small></span><input type="checkbox" name="published" {{#if published}}checked{{/if}}></label>
+    <label class="amp-switch-row amp-publish"><span><strong><i class="fa-solid fa-eye"></i> {{ampT "Publicar para os jogadores"}}</strong><small>{{ampT "Exibe o marcador a todos, mesmo sobre a névoa. Desmarcado: rascunho local do mestre."}}</small></span><input type="checkbox" name="published" {{#if published}}checked{{/if}}></label>
   </div>
-  {{#if existing}}<div class="amp-editor-actions"><button type="button" data-move><i class="fa-solid fa-arrows-up-down-left-right"></i> Mover no mapa</button><button type="button" data-delete class="amp-danger"><i class="fa-solid fa-trash"></i> Excluir marco</button></div>{{/if}}
-  <footer class="amp-editor-footer"><button type="button" data-cancel>Cancelar</button><button type="submit" class="amp-primary"><i class="fa-solid fa-check"></i> Salvar marco</button></footer>
+  {{#if existing}}<div class="amp-editor-actions"><button type="button" data-move><i class="fa-solid fa-arrows-up-down-left-right"></i> {{ampT "Mover no mapa"}}</button><button type="button" data-delete class="amp-danger"><i class="fa-solid fa-trash"></i> {{ampT "Excluir marco"}}</button></div>{{/if}}
+  <footer class="amp-editor-footer"><button type="button" data-cancel>{{ampT "Cancelar"}}</button><button type="submit" class="amp-primary"><i class="fa-solid fa-check"></i> {{ampT "Salvar marco"}}</button></footer>
 </form>

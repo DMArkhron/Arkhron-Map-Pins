@@ -1,25 +1,25 @@
 <section class="amp-manager">
-  <header class="amp-manager-head"><div><h2><i class="fa-solid fa-map-location-dot"></i> Atlas da campanha</h2><small>{{scene}} · {{count}} pontos</small></div>{{#if gm}}<button type="button" data-new><i class="fa-solid fa-plus"></i> Novo ponto</button>{{/if}}</header>
-  <div class="amp-stats"><div><i class="fa-solid fa-map-location-dot"></i><strong>{{count}}</strong><small>Locais</small></div><div><i class="fa-solid fa-eye"></i><strong>{{publishedCount}}</strong><small>Publicados</small></div>{{#if gm}}<div><i class="fa-solid fa-eye-slash"></i><strong>{{draftCount}}</strong><small>Rascunhos</small></div>{{/if}}</div>
-  <div class="amp-filters"><input type="search" data-search placeholder="Buscar local ou categoria..." aria-label="Buscar"><label><input type="checkbox" data-show {{#if show}}checked{{/if}}> Pins</label><label><input type="checkbox" data-labels {{#if labels}}checked{{/if}}> Nomes</label></div>
-  <div class="amp-filter-row"><select data-filter-category aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>{{#each categories}}<option value="{{key}}">{{label}}</option>{{/each}}</select>{{#if gm}}<select data-filter-visibility aria-label="Filtrar por visibilidade"><option value="">Todas as visibilidades</option><option value="public">Publicados</option><option value="draft">Rascunhos</option></select>{{/if}}</div>
-  {{#if gm}}<label class="amp-position-setting"><i class="fa-solid fa-crosshairs"></i> Posicionamento <select data-placement-mode aria-label="Modo de posicionamento"><option value="free" {{#unless snap}}selected{{/unless}}>Livre</option><option value="center" {{#if snap}}selected{{/if}}>Centro da grade</option></select></label>{{/if}}
+  <header class="amp-manager-head"><div><h2><i class="fa-solid fa-map-location-dot"></i> {{ampT "Atlas da campanha"}}</h2><small>{{scene}} · {{count}} {{ampT "pontos"}}</small></div>{{#if gm}}<button type="button" data-new><i class="fa-solid fa-plus"></i> {{ampT "Novo ponto"}}</button>{{/if}}</header>
+  <div class="amp-stats"><div><i class="fa-solid fa-map-location-dot"></i><strong>{{count}}</strong><small>{{ampT "Locais"}}</small></div><div><i class="fa-solid fa-eye"></i><strong>{{publishedCount}}</strong><small>{{ampT "Publicados"}}</small></div>{{#if gm}}<div><i class="fa-solid fa-eye-slash"></i><strong>{{draftCount}}</strong><small>{{ampT "Rascunhos"}}</small></div>{{/if}}</div>
+  <div class="amp-filters"><input type="search" data-search placeholder="{{ampT "Buscar local ou categoria..."}}" aria-label="{{ampT "Buscar"}}"><label><input type="checkbox" data-show {{#if show}}checked{{/if}}> {{ampT "Pins"}}</label><label><input type="checkbox" data-labels {{#if labels}}checked{{/if}}> {{ampT "Nomes"}}</label></div>
+  <div class="amp-filter-row"><select data-filter-category aria-label="{{ampT "Filtrar por categoria"}}"><option value="">{{ampT "Todas as categorias"}}</option>{{#each categories}}<option value="{{key}}">{{label}}</option>{{/each}}</select>{{#if gm}}<select data-filter-visibility aria-label="{{ampT "Filtrar por visibilidade"}}"><option value="">{{ampT "Todas as visibilidades"}}</option><option value="public">{{ampT "Publicados"}}</option><option value="draft">{{ampT "Rascunhos"}}</option></select>{{/if}}</div>
+  {{#if gm}}<label class="amp-position-setting"><i class="fa-solid fa-crosshairs"></i> {{ampT "Posicionamento"}} <select data-placement-mode aria-label="{{ampT "Modo de posicionamento"}}"><option value="free" {{#unless snap}}selected{{/unless}}>{{ampT "Livre"}}</option><option value="center" {{#if snap}}selected{{/if}}>{{ampT "Centro da grade"}}</option></select></label>{{/if}}
   <div class="amp-list">
     {{#each pins}}
     <article class="amp-row" data-pin="{{id}}" data-search="{{name}} {{categoryName}}" data-category="{{category}}" data-visibility="{{#if published}}public{{else}}draft{{/if}}">
       <div class="amp-mini-icon" style="--amp-color:{{color}}"><img class="amp-native-icon" src="{{iconPath}}" alt=""></div>
-      <div class="amp-row-main"><strong>{{name}}</strong><small>{{categoryName}}{{#if @root.gm}} · {{#if published}}Publicado{{else}}Rascunho local{{/if}}{{/if}}</small></div>
+      <div class="amp-row-main"><strong>{{name}}</strong><small>{{categoryName}}{{#if @root.gm}} · {{#if published}}{{ampT "Publicado"}}{{else}}{{ampT "Rascunho local"}}{{/if}}{{/if}}</small></div>
       <div class="amp-row-actions">
-        <button type="button" data-action="focus" title="Localizar e abrir informações"><i class="fa-solid fa-location-crosshairs"></i></button>
+        <button type="button" data-action="focus" title="{{ampT "Localizar e abrir informações"}}"><i class="fa-solid fa-location-crosshairs"></i></button>
         {{#if @root.gm}}
-        <button type="button" data-action="edit" title="Editar"><i class="fa-solid fa-pen"></i></button>
-        <button type="button" data-action="move" title="Mover"><i class="fa-solid fa-arrows-up-down-left-right"></i></button>
-        <button type="button" data-action="visibility" title="{{#if published}}Ocultar{{else}}Publicar{{/if}}"><i class="fa-solid {{#if published}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
-        <button type="button" data-action="delete" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+        <button type="button" data-action="edit" title="{{ampT "Editar"}}"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" data-action="move" title="{{ampT "Mover"}}"><i class="fa-solid fa-arrows-up-down-left-right"></i></button>
+        <button type="button" data-action="visibility" title="{{#if published}}{{ampT "Ocultar"}}{{else}}{{ampT "Publicar"}}{{/if}}"><i class="fa-solid {{#if published}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
+        <button type="button" data-action="delete" title="{{ampT "Excluir"}}"><i class="fa-solid fa-trash"></i></button>
         {{/if}}
       </div>
     </article>
-    {{else}}<div class="amp-empty"><i class="fa-solid fa-map"></i><h3>Nenhum ponto cadastrado</h3><p>{{#if gm}}Clique em Novo ponto e escolha uma posição no mapa.{{else}}Os locais publicados pelo mestre aparecerão aqui.{{/if}}</p></div>{{/each}}
+    {{else}}<div class="amp-empty"><i class="fa-solid fa-map"></i><h3>{{ampT "Nenhum ponto cadastrado"}}</h3><p>{{#if gm}}{{ampT "Clique em Novo ponto e escolha uma posição no mapa."}}{{else}}{{ampT "Os locais publicados pelo mestre aparecerão aqui."}}{{/if}}</p></div>{{/each}}
   </div>
-  {{#if gm}}<footer class="amp-foot"><i class="fa-solid fa-circle-info"></i> Na camada Tiles, clique no pin para editar, mover ou excluir. Shift + clique para mover. Na camada Tokens, os pins não capturam cliques.</footer>{{/if}}
+  {{#if gm}}<footer class="amp-foot"><i class="fa-solid fa-circle-info"></i> {{ampT "Na camada Tiles, clique no pin para editar, mover ou excluir. Shift + clique para mover. Na camada Tokens, os pins não capturam cliques."}}</footer>{{/if}}
 </section>

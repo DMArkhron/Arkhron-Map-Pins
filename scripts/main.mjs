@@ -1,5 +1,7 @@
 import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins,placementPoint} from "./model.mjs";
+import {LANGUAGES,translate} from "./i18n.mjs";
 const ID="arkhron-map-pins";
+const tr=key=>translate(key,game.settings.get(ID,"language"));
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const Base=HandlebarsApplicationMixin(ApplicationV2);
 const gm=()=>game.user?.isGM;
@@ -31,7 +33,7 @@ async function savePin(scene,pin,publish,wasPublished){
   refresh();
 }
 async function deletePin(scene,p){
-  if(!gm()||!scene||!p.id||!await DialogV2.confirm({window:{title:"Excluir marcador?"},content:"<p>Excluir <strong>"+esc(p.name)+"</strong> do atlas? Esta ação remove o marco da cena.</p>"}))return false;
+  if(!gm()||!scene||!p.id||!await DialogV2.confirm({window:{title:tr("Excluir marcador?")},content:"<p>"+esc(tr("Excluir {name} do atlas? Esta ação remove o marco da cena.").replace("{name}",p.name))+"</p>"}))return false;
   if(p.published)await scene.setFlag(ID,"pins",removePin(publicPins(scene),p.id));
   else await writeDrafts(scene,removePin(drafts(scene),p.id));refresh();return true;
 }
@@ -40,12 +42,13 @@ async function editPin(scene,p){
   new PinEditor(scene,p).render({force:true});
 }
 class PinEditor extends Base{
+  get title(){return tr("Arkhron — Editar marco");}
   static DEFAULT_OPTIONS={window:{title:"Arkhron — Editar marco",resizable:true},position:{width:720,height:690},classes:["amp-editor-app"]};
   static PARTS={main:{template:"modules/"+ID+"/templates/editor.hbs"}};
-  constructor(scene,p){super();this.scene=scene;this.original=p;this.pin=normalizePin(p);this.pin.iconKey=nativeIconKey(this.pin,nativeIcons());}
+  constructor(scene,p){super();this.scene=scene;this.original=p;this.pin=normalizePin({...p,...(!p.id&&!p.name?{name:tr(CATEGORIES[p.category]?.label??"Ponto de interesse")}: {})});this.pin.iconKey=nativeIconKey(this.pin,nativeIcons());}
   async _prepareContext(){
     const p=this.pin;
-    return {p,existing:!!this.original.id,published:!!this.original.published,iconPath:nativePath(p),categories:Object.entries(CATEGORIES).map(([key,c])=>({key,...c,selected:key===p.category,src:nativePath({category:key})})),icons:Object.entries(nativeIcons()).map(([key,src])=>({key,src,label:NATIVE_NAMES[key]??key,selected:key===p.iconKey})),palette:PALETTE};
+    return {p,existing:!!this.original.id,published:!!this.original.published,iconPath:nativePath(p),categories:Object.entries(CATEGORIES).map(([key,c])=>({key,...c,label:tr(c.label),selected:key===p.category,src:nativePath({category:key})})),icons:Object.entries(nativeIcons()).map(([key,src])=>({key,src,label:tr(NATIVE_NAMES[key]??key),selected:key===p.iconKey})),palette:PALETTE};
   }
   _onRender(context,options){
     super._onRender(context,options);
@@ -53,10 +56,10 @@ class PinEditor extends Base{
     const refreshPreview=()=>{
       const p={category:category.value,iconKey:iconKey.value};
       preview.style.setProperty("--amp-color",color.value);preview.style.setProperty("--amp-size",f.elements.size.value+"px");
-      preview.querySelector("img").src=nativePath(p);preview.querySelector(".amp-preview-name").textContent=f.elements.name.value||CATEGORIES[p.category].label;
+      preview.querySelector("img").src=nativePath(p);preview.querySelector(".amp-preview-name").textContent=f.elements.name.value||tr(CATEGORIES[p.category].label);
       preview.querySelector(".amp-preview-name").hidden=!f.elements.label.checked;
       el.querySelector("[data-size-value]").textContent=f.elements.size.value+" px";
-      el.querySelector("[data-visibility-text]").textContent=f.elements.published.checked?"Visível aos jogadores":"Rascunho privado";
+      el.querySelector("[data-visibility-text]").textContent=f.elements.published.checked?tr("Visível aos jogadores"):tr("Rascunho privado");
       for(const b of el.querySelectorAll("[data-icon]"))b.setAttribute("aria-pressed",String(b.dataset.icon===iconKey.value));
       for(const b of el.querySelectorAll("[data-category]"))b.setAttribute("aria-pressed",String(b.dataset.category===category.value));
       for(const b of el.querySelectorAll("[data-color]"))b.setAttribute("aria-pressed",String(b.dataset.color===color.value));
@@ -100,23 +103,23 @@ function previewPlacement(event){
 }
 function renderPlacementToolbar(){
   const help=make("div","amp-placement-help");
-  help.append(make("strong","",armed.existing?"Mover marco":"Novo marco"));
+  help.append(make("strong","",armed.existing?tr("Mover marco"):tr("Novo marco")));
   const options=make("div","amp-placement-options");
   const gridless=!canvas.grid||canvas.grid.isGridless;
-  for(const [mode,label,cls] of [["center","Centro da grade","fa-crosshairs"],["free","Livre","fa-location-dot"]]){
+  for(const [mode,label,cls] of [["center",tr("Centro da grade"),"fa-crosshairs"],["free",tr("Livre"),"fa-location-dot"]]){
     const b=make("button","");b.type="button";b.append(icon(cls),document.createTextNode(" "+label));b.dataset.mode=mode;
     b.disabled=mode==="center"&&gridless;
     b.setAttribute("aria-pressed",String(armed.mode===mode));
     b.addEventListener("click",()=>{if(!armed)return;armed.mode=mode;setting("placementMode")!==mode&&game.settings.set(ID,"placementMode",mode);clearPlacementPreview();for(const x of options.querySelectorAll("[data-mode]"))x.setAttribute("aria-pressed",String(x.dataset.mode===mode));});
     options.append(b);
   }
-  const cancel=make("button","","Cancelar");cancel.type="button";cancel.addEventListener("click",cancelPlacement);options.append(cancel);help.append(options,make("small","",gridless?"Cena sem grade: posicionamento livre. Esc cancela.":"Clique na posição desejada • Esc para cancelar"));
+  const cancel=make("button","",tr("Cancelar"));cancel.type="button";cancel.addEventListener("click",cancelPlacement);options.append(cancel);help.append(options,make("small","",gridless?tr("Cena sem grade: posicionamento livre. Esc cancela."):tr("Clique na posição desejada • Esc para cancelar")));
   overlay.append(help);
 }
 function startPlacement(existing=null){
   if(!gm()||!current())return;
   if(!tilesActive())canvas.tiles?.activate();
-  if(!tilesActive()){ui.notifications.warn("Selecione a camada de Tiles para posicionar os marcos.");return;}
+  if(!tilesActive()){ui.notifications.warn(tr("Selecione a camada de Tiles para posicionar os marcos."));return;}
   if(!overlay)buildOverlay();if(!overlay)return;
   cancelPlacement();closePopup();armed={sceneId:current().id,existing,mode:canvas.grid?.isGridless?"free":setting("placementMode")};overlay.classList.add("amp-placing");syncInteraction();
   renderPlacementToolbar();
@@ -134,12 +137,12 @@ function closePopup(){activePopup?.remove();activePopup=null;}
 function showPopup(pin,event){
   closePopup();const popup=make("section","amp-popup");const point=event?.nativeEvent?{x:event.nativeEvent.clientX,y:event.nativeEvent.clientY}:canvas.clientCoordinatesFromCanvas({x:pin.x,y:pin.y});const pos={right:point.x,top:point.y};
   const heading=make("div","amp-popup-head");heading.append(pinIcon(pin),make("strong","",pin.name));const close=make("button","amp-close","×");close.type="button";close.addEventListener("click",closePopup);heading.append(close);popup.append(heading);
-  popup.append(make("small","amp-popup-type",CATEGORIES[pin.category].label));
+  popup.append(make("small","amp-popup-type",tr(CATEGORIES[pin.category].label)));
   if(pin.image&&!/^(?:javascript|data|file):/i.test(pin.image)){const img=make("img","amp-popup-image");img.src=pin.image;img.alt=pin.name;img.addEventListener("error",()=>img.remove());popup.append(img);}
   if(pin.description)popup.append(make("p","amp-popup-description",pin.description));
   if(gm()){
     const actions=make("div","amp-popup-actions");
-    for(const [label,cls,action] of [["Editar","fa-pen",()=>editPin(current(),pin)],["Mover","fa-arrows-up-down-left-right",()=>startPlacement(pin)],["Excluir","fa-trash",()=>deletePin(current(),pin)]]){
+    for(const [label,cls,action] of [[tr("Editar"),"fa-pen",()=>editPin(current(),pin)],[tr("Mover"),"fa-arrows-up-down-left-right",()=>startPlacement(pin)],[tr("Excluir"),"fa-trash",()=>deletePin(current(),pin)]]){
       const b=make("button",cls==="fa-trash"?"amp-danger":"");b.type="button";b.append(icon(cls),document.createTextNode(" "+label));b.addEventListener("click",()=>{closePopup();action();});actions.append(b);
     }
     popup.append(actions);
@@ -200,11 +203,12 @@ function buildOverlay(){
   updateScale();syncInteraction();
 }
 class Atlas extends Base {
+  get title(){return tr("Arkhron — Atlas");}
   static DEFAULT_OPTIONS={id:"arkhron-atlas-manager",window:{title:"Arkhron — Atlas",resizable:true},position:{width:670,height:580},classes:["amp-app"]};
   static PARTS={main:{template:"modules/"+ID+"/templates/atlas.hbs"}};
   async _prepareContext(){
     const scene=current(),pins=scene?allPins(scene):[];
-    return {scene:scene?.name??"—",gm:gm(),snap:setting("placementMode")==="center",show:setting("showPins"),labels:setting("showLabels"),count:pins.length,publishedCount:pins.filter(p=>p.published).length,draftCount:pins.filter(p=>!p.published).length,categories:Object.entries(CATEGORIES).map(([key,c])=>({key,label:c.label})),pins:pins.map(p=>({...p,iconPath:nativePath(p),categoryName:CATEGORIES[p.category].label}))};
+    return {scene:scene?.name??"—",gm:gm(),snap:setting("placementMode")==="center",show:setting("showPins"),labels:setting("showLabels"),count:pins.length,publishedCount:pins.filter(p=>p.published).length,draftCount:pins.filter(p=>!p.published).length,categories:Object.entries(CATEGORIES).map(([key,c])=>({key,label:tr(c.label)})),pins:pins.map(p=>({...p,iconPath:nativePath(p),categoryName:tr(CATEGORIES[p.category].label)}))};
   }
   _onRender(context,options){
     super._onRender(context,options);
@@ -231,11 +235,13 @@ class Atlas extends Base {
 }
 function openAtlas(){manager??=new Atlas();manager.render({force:true});}
 Hooks.once("init",()=>{
-  game.settings.register(ID,"placementMode",{name:"Posicionamento de marcos",hint:"Centralizar na célula da grade ou posicionar livremente.",scope:"client",config:true,type:String,choices:{free:"Livre",center:"Centro da grade"},default:"free"});
-  game.settings.register(ID,"showPins",{name:"Mostrar marcadores",hint:"Exibe os marcadores do atlas em todas as ferramentas da cena.",scope:"client",config:true,type:Boolean,default:true,onChange:refresh});
-  game.settings.register(ID,"showLabels",{name:"Mostrar nomes",hint:"Exibe os nomes dos pontos no mapa.",scope:"client",config:true,type:Boolean,default:true,onChange:refresh});
+  game.settings.register(ID,"language",{name:"Map Pins — Language / Idioma / Язык",hint:"Português • English • Español • Русский",scope:"client",config:true,type:String,choices:LANGUAGES,default:"pt-BR",requiresReload:true});
+  Handlebars.registerHelper("ampT",tr);
+  game.settings.register(ID,"placementMode",{name:tr("Posicionamento de marcos"),hint:tr("Centralizar na célula da grade ou posicionar livremente."),scope:"client",config:true,type:String,choices:{free:tr("Livre"),center:tr("Centro da grade")},default:"free"});
+  game.settings.register(ID,"showPins",{name:tr("Mostrar marcadores"),hint:tr("Exibe os marcadores do atlas em todas as ferramentas da cena."),scope:"client",config:true,type:Boolean,default:true,onChange:refresh});
+  game.settings.register(ID,"showLabels",{name:tr("Mostrar nomes"),hint:tr("Exibe os nomes dos pontos no mapa."),scope:"client",config:true,type:Boolean,default:true,onChange:refresh});
   game.settings.register(ID,"drafts",{scope:"client",config:false,type:Object,default:{},onChange:refresh});
-  game.keybindings.register(ID,"atlas",{name:"Abrir Atlas",editable:[{key:"KeyM",modifiers:["Alt"]}],onDown:()=>{openAtlas();return true;}});
+  game.keybindings.register(ID,"atlas",{name:tr("Abrir Atlas"),editable:[{key:"KeyM",modifiers:["Alt"]}],onDown:()=>{openAtlas();return true;}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&armed){e.preventDefault();cancelPlacement();}});
 });
 Hooks.on("activateCanvasLayer",layer=>{if(layer!==canvas.tiles){cancelPlacement();closePopup();}syncInteraction(layer===canvas.tiles);});
