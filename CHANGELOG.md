@@ -1,5 +1,8 @@
 # Alterações
 
+## 0.3.2
+- English is the default language for new users; existing preferences remain unchanged.
+
 ## 0.3.1
 - Adicionados Deutsch, Français e Italiano, completando os sete idiomas obrigatórios do ecossistema Arkhron.
 - Preferências de idioma existentes preservadas.

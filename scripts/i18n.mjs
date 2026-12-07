@@ -1,5 +1,5 @@
 export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
-const languageIndex=language=>Math.max(0,Object.keys(LANGUAGES).indexOf(language));
+const languageIndex=language=>(Object.hasOwn(LANGUAGES,language)?Object.keys(LANGUAGES).indexOf(language):Object.keys(LANGUAGES).indexOf("en"));
 const rows=[
 ["Idioma do módulo","Module language","Idioma del módulo","Язык модуля","Modulsprache","Langue du module","Lingua del modulo"],
 ["Atlas da campanha","Campaign atlas","Atlas de campaña","Атлас кампании","Kampagnenatlas","Atlas de campagne","Atlante della campagna"],
@@ -113,5 +113,5 @@ const rows=[
 ];
 const dictionary=new Map(rows.map(r=>[r[0],r]));
 export const translationKeys=Object.freeze([...dictionary.keys()]);
-export function translate(key,language="pt-BR"){return dictionary.get(key)?.[languageIndex(language)]??key;}
+export function translate(key,language="en"){return dictionary.get(key)?.[languageIndex(language)]??key;}
 export function hasTranslation(key,language){return Object.hasOwn(LANGUAGES,language)&&typeof dictionary.get(key)?.[languageIndex(language)]==="string"&&!!dictionary.get(key)[languageIndex(language)].trim();}

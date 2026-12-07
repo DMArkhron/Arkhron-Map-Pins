@@ -1,4 +1,6 @@
-# Arkhron — Map Pins 0.3.1
+# Arkhron — Map Pins 0.3.2
+
+English is the default interface language for new users. Existing language preferences are preserved.
 
 Atlas interativo para Foundry VTT V14, independente de sistema e de módulos externos.
 
@@ -10,7 +12,7 @@ Na tela de instalação de módulos do Foundry, cole o manifest:
 https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/module.json
 ```
 
-Alternativamente, baixe o [ZIP da versão 0.3.1](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.3.1.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Instale e habilite também o [Arkhron Hub](https://github.com/DMArkhron/Arkhron-Hub) 0.6.0 ou superior (dependência obrigatória).
+Alternativamente, baixe o [ZIP da versão 0.3.2](https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.3.2.zip) e extraia a pasta `arkhron-map-pins` em `Data/modules`. Instale e habilite também o [Arkhron Hub](https://github.com/DMArkhron/Arkhron-Hub) 0.6.0 ou superior (dependência obrigatória).
 
 ## Uso
 
