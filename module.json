@@ -1,16 +1,15 @@
 {
   "id": "arkhron-map-pins",
-  "title": "Arkhron — Map Pins",
+  "title": "Arkhron - Map Pins",
   "description": "Interactive map atlas for locations and points of interest without journal entries.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "authors": [
     {
       "name": "DM Arkhron"
     }
   ],
   "compatibility": {
-    "minimum": "14",
-    "verified": "14",
+    "minimum": "13.341",
     "maximum": "14"
   },
   "relationships": {
@@ -33,7 +32,7 @@
   ],
   "url": "https://github.com/DMArkhron/Arkhron-Map-Pins",
   "manifest": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/module.json",
-  "download": "https://raw.githubusercontent.com/DMArkhron/Arkhron-Map-Pins/main/dist/arkhron-map-pins-v0.3.2.zip",
+  "download": "https://github.com/DMArkhron/Arkhron-Map-Pins/releases/download/v0.3.3/arkhron-map-pins-v0.3.3.zip",
   "readme": "https://github.com/DMArkhron/Arkhron-Map-Pins#readme",
   "bugs": "https://github.com/DMArkhron/Arkhron-Map-Pins/issues"
 }
