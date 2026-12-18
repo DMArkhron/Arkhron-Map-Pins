@@ -51,3 +51,38 @@ export function visiblePins(published,drafts,isGM,show=true){
   if(isGM)result.push(...drafts.filter(p=>!published.some(q=>q.id===p.id)).map(p=>({...normalizePin(p),published:false})));
   return result;
 }
+
+export function safeImageUrl(value){
+  const url=String(value??"").trim();
+  if(!url||/[\\\x00-\x1f\x7f]/.test(url)||url.startsWith("//"))return "";
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(url))return url;
+  if(!/^https:\/\//i.test(url))return "";
+  try{return new URL(url).hostname?url:"";}catch{return "";}
+}
+
+export function scenePinsChanged(changes,id){
+  if(!changes)return false;
+  const flags=changes.flags;
+  return flags===null||Object.hasOwn(flags??{},"-="+id)
+    ||Object.hasOwn(flags?.[id]??{},"pins")||Object.hasOwn(flags?.[id]??{},"-=pins")
+    ||(Object.hasOwn(flags??{},id)&&flags[id]===null)
+    ||["flags."+id,"flags.-="+id,"flags."+id+".pins","flags."+id+".-=pins"].some(key=>Object.hasOwn(changes,key));
+}
+
+export function mergeDraftBackup(existing,backup,id){
+  const records=backup?.drafts;
+  if(backup?.module!==id||!records||typeof records!=="object"||Array.isArray(records))throw Error("Invalid draft backup");
+  const merged={...existing};
+  for(const [key,list] of Object.entries(records)){
+    if(!/^[a-z0-9_-]+:[a-z0-9_-]+$/i.test(key)||!Array.isArray(list))throw Error("Invalid draft collection");
+    const pins=new Map((merged[key]??[]).map(pin=>[pin.id,pin]));
+    for(const raw of list){
+      if(!raw||typeof raw!=="object"||Array.isArray(raw)||typeof raw.id!=="string"||!raw.id.trim()
+        ||!Number.isFinite(raw.x)||!Number.isFinite(raw.y))throw Error("Invalid draft pin");
+      const pin=normalizePin(raw);
+      if(!pins.has(pin.id))pins.set(pin.id,pin);
+    }
+    merged[key]=[...pins.values()];
+  }
+  return merged;
+}

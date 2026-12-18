@@ -1,6 +1,10 @@
 export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
 const languageIndex=language=>(Object.hasOwn(LANGUAGES,language)?Object.keys(LANGUAGES).indexOf(language):Object.keys(LANGUAGES).indexOf("en"));
 const rows=[
+["Exportar rascunhos","Export drafts","Exportar borradores","Экспорт черновиков","Entwürfe exportieren","Exporter les brouillons","Esporta bozze"],
+["Importar rascunhos","Import drafts","Importar borradores","Импорт черновиков","Entwürfe importieren","Importer les brouillons","Importa bozze"],
+["Não foi possível importar os rascunhos.","Could not import drafts.","No se pudieron importar los borradores.","Не удалось импортировать черновики.","Entwürfe konnten nicht importiert werden.","Impossible d’importer les brouillons.","Impossibile importare le bozze."],
+["Falha ao carregar o ícone.","Could not load the icon.","No se pudo cargar el icono.","Не удалось загрузить значок.","Symbol konnte nicht geladen werden.","Impossible de charger l’icône.","Impossibile caricare l’icona."],
 ["Idioma do módulo","Module language","Idioma del módulo","Язык модуля","Modulsprache","Langue du module","Lingua del modulo"],
 ["Atlas da campanha","Campaign atlas","Atlas de campaña","Атлас кампании","Kampagnenatlas","Atlas de campagne","Atlante della campagna"],
 ["pontos","points","puntos","точек","Punkte","points","punti"],

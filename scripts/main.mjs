@@ -1,4 +1,5 @@
-import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins,placementPoint} from "./model.mjs";
+import {drawBadge,drawLabelBox,drawCrosshair,makeText} from "./draw.mjs";
+import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins,placementPoint,safeImageUrl,scenePinsChanged,mergeDraftBackup} from "./model.mjs";
 import {LANGUAGES,translate} from "./i18n.mjs";
 const ID="arkhron-map-pins";
 const tr=key=>translate(key,game.settings.get(ID,"language"));
@@ -68,7 +69,7 @@ class PinEditor extends Base{
     for(const b of el.querySelectorAll("[data-category]"))b.addEventListener("click",()=>{category.value=b.dataset.category;color.value=CATEGORIES[category.value].color;iconKey.value=nativeIconKey({category:category.value},nativeIcons());refreshPreview();});
     for(const b of el.querySelectorAll("[data-icon]"))b.addEventListener("click",()=>{iconKey.value=b.dataset.icon;refreshPreview();});
     for(const b of el.querySelectorAll("[data-color]"))b.addEventListener("click",()=>{color.value=b.dataset.color;refreshPreview();});
-    el.querySelector("[data-browse]").addEventListener("click",()=>{const Picker=foundry.applications.apps.FilePicker;new Picker({type:"image",current:f.elements.image.value,callback:path=>{f.elements.image.value=path;}}).render({force:true});});
+    el.querySelector("[data-browse]").addEventListener("click",()=>{const FilePicker=foundry.applications.apps.FilePicker;const Picker=FilePicker.implementation??FilePicker;new Picker({type:"image",current:f.elements.image.value,callback:path=>{f.elements.image.value=path;}}).render({force:true});});
     el.querySelector("[data-cancel]").addEventListener("click",()=>this.close());
     el.querySelector("[data-move]")?.addEventListener("click",async()=>{if(current()?.id!==this.scene.id)return;await this.close();startPlacement(this.original);});
     el.querySelector("[data-delete]")?.addEventListener("click",async()=>{if(await deletePin(this.scene,this.original))await this.close();});
@@ -95,8 +96,7 @@ function pointFromEvent(event){
 function previewPlacement(event){
   if(!armed||!pinLayer||event.target.closest?.(".amp-placement-help"))return;
   if(!placementPreview){
-    placementPreview=new PIXI.Graphics();placementPreview.eventMode="none";
-    placementPreview.lineStyle(2,0xefd090,.95);placementPreview.drawCircle(0,0,12);placementPreview.moveTo(-18,0);placementPreview.lineTo(18,0);placementPreview.moveTo(0,-18);placementPreview.lineTo(0,18);
+    placementPreview=drawCrosshair(new PIXI.Graphics());placementPreview.eventMode="none";
     pinLayer.addChild(placementPreview);
   }
   const pos=pointFromEvent(event);placementPreview.position.set(pos.x,pos.y);placementPreview.scale.set(1/(Math.abs(canvas.stage.scale.x)||1));
@@ -138,7 +138,7 @@ function showPopup(pin,event){
   closePopup();const popup=make("section","amp-popup");const point=event?.nativeEvent?{x:event.nativeEvent.clientX,y:event.nativeEvent.clientY}:canvas.clientCoordinatesFromCanvas({x:pin.x,y:pin.y});const pos={right:point.x,top:point.y};
   const heading=make("div","amp-popup-head");heading.append(pinIcon(pin),make("strong","",pin.name));const close=make("button","amp-close","×");close.type="button";close.addEventListener("click",closePopup);heading.append(close);popup.append(heading);
   popup.append(make("small","amp-popup-type",tr(CATEGORIES[pin.category].label)));
-  if(pin.image&&!/^(?:javascript|data|file):/i.test(pin.image)){const img=make("img","amp-popup-image");img.src=pin.image;img.alt=pin.name;img.addEventListener("error",()=>img.remove());popup.append(img);}
+  const imageSrc=safeImageUrl(pin.image);if(imageSrc){const img=make("img","amp-popup-image");img.src=imageSrc;img.alt=pin.name;img.addEventListener("error",()=>img.remove());popup.append(img);}
   if(pin.description)popup.append(make("p","amp-popup-description",pin.description));
   if(gm()){
     const actions=make("div","amp-popup-actions");
@@ -167,11 +167,11 @@ function destroyLayer(){
 function createMarker(pin,layer){
   const node=new PIXI.Container();node.position.set(pin.x,pin.y);node.eventMode="static";node.cursor="pointer";
   const r=pin.size/2,color=parseInt(pin.color.slice(1),16);
-  const badge=new PIXI.Graphics();badge.lineStyle(2,color,pin.published?1:.65);badge.beginFill(0x161b22,.94);badge.drawCircle(0,0,r);badge.endFill();node.addChild(badge);
+  const badge=drawBadge(new PIXI.Graphics(),r,color,pin.published?1:.65);node.addChild(badge);
   node.hitArea=new PIXI.Circle(0,0,r+3);
   if(pin.label&&setting("showLabels")){
-    const text=new PIXI.Text(pin.name,{fontFamily:"Arial",fontSize:12,fontWeight:"bold",fill:0xffffff,align:"center",wordWrap:true,wordWrapWidth:180});text.anchor.set(.5,0);text.position.set(0,r+6);
-    const label=new PIXI.Graphics();label.beginFill(0x11151b,.86);label.drawRoundedRect(-text.width/2-5,r+3,text.width+10,text.height+6,4);label.endFill();node.addChild(label,text);
+    const text=makeText(pin.name,{fontFamily:"Arial",fontSize:12,fontWeight:"bold",fill:0xffffff,align:"center",wordWrap:true,wordWrapWidth:180});text.anchor.set(.5,0);text.position.set(0,r+6);
+    const label=drawLabelBox(new PIXI.Graphics(),-text.width/2-5,r+3,text.width+10,text.height+6);node.addChild(label,text);
     node.hitArea=new PIXI.Rectangle(Math.min(-r,-text.width/2-5),-r,Math.max(r*2,text.width+10),r*2+text.height+10);
   }
   node.alpha=pin.published?1:.75;
@@ -183,7 +183,7 @@ function createMarker(pin,layer){
   if(path)foundry.canvas.loadTexture(path).then(texture=>{
     if(node.destroyed||layer!==pinLayer||!texture)return;
     const sprite=new PIXI.Sprite(texture);sprite.anchor.set(.5);const factor=pin.size*.65/Math.max(texture.width,texture.height,1);sprite.scale.set(factor);sprite.eventMode="none";node.addChildAt(sprite,1);
-  }).catch(err=>console.warn(ID,"Não foi possível carregar ícone",path,err));
+  }).catch(err=>console.warn(ID,tr("Falha ao carregar o ícone."),path,err));
 }
 function destroyOverlay(){cancelPlacement();closePopup();overlay?.remove();overlay=null;destroyLayer();}
 function buildOverlay(){
@@ -213,6 +213,26 @@ class Atlas extends Base {
   _onRender(context,options){
     super._onRender(context,options);
     const el=this.element;
+    el.querySelector("[data-export]")?.addEventListener("click",()=>{
+      if(!gm())return;
+      const backup={module:ID,drafts:setting("drafts")??{}};
+      const href=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}));
+      const link=make("a");link.href=href;link.download="arkhron-map-pins-drafts.json";
+      document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(href),1000);
+    });
+    el.querySelector("[data-import]")?.addEventListener("change",async event=>{
+      const input=event.currentTarget,file=input.files?.[0];
+      input.value="";
+      if(!gm()||!file)return;
+      try{
+        const backup=JSON.parse(await file.text());
+        await game.settings.set(ID,"drafts",mergeDraftBackup(setting("drafts"),backup,ID));
+      }catch(error){
+        console.warn(ID,error);
+        ui.notifications.error(tr("Não foi possível importar os rascunhos."));
+      }
+    });
     el.querySelector("[data-new]")?.addEventListener("click",()=>startPlacement());
     el.querySelector("[data-placement-mode]")?.addEventListener("change",e=>game.settings.set(ID,"placementMode",e.target.value));
     el.querySelector("[data-show]")?.addEventListener("change",e=>game.settings.set(ID,"showPins",e.target.checked));
@@ -249,5 +269,5 @@ Hooks.on("deactivateTilesLayer",()=>{cancelPlacement();closePopup();if(pinLayer)
 Hooks.on("canvasReady",refresh);
 Hooks.on("canvasPan",()=>{closePopup();updateScale();});
 Hooks.on("canvasTearDown",destroyOverlay);
-Hooks.on("updateScene",scene=>{if(scene.id===current()?.id)refresh();});
+Hooks.on("updateScene",(scene,changes)=>{if(scene.id===current()?.id&&scenePinsChanged(changes,ID))refresh();});
 Hooks.once("ready",()=>{game.modules.get(ID).api={openAtlas};if(canvas?.ready)refresh();});

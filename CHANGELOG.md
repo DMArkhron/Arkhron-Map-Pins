@@ -1,4 +1,13 @@
-# Alterações
+# Changelog
+
+## 0.3.4
+- Atualizacoes da cena fora das flags dos pins preservam os marcadores e o popup.
+- Rascunhos podem ser exportados e importados sem substituir IDs locais.
+- Seletor de imagens usa a implementacao configurada. O popup aceita caminhos locais e URLs HTTPS.
+- Desenho isolado por versao do PIXI e contraste das janelas em tema claro.
+
+## 0.3.3
+- Manifesto declara suporte a partir do Foundry VTT 13.341.
 
 ## 0.3.2
 - English is the default language for new users; existing preferences remain unchanged.

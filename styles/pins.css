@@ -108,3 +108,6 @@
 .amp-placement-options button:disabled { opacity:.45; cursor:not-allowed; }
 .amp-position-setting { display:flex; align-items:center; gap:7px; color:#e4c68c; font-weight:600; font-size:12px; }
 .amp-position-setting select { flex:1; }
+
+.amp-app .window-content,
+.amp-editor-app .window-content { background:#161b22; color:#edeef1; }

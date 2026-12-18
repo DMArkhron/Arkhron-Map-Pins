@@ -4,6 +4,10 @@
   <div class="amp-filters"><input type="search" data-search placeholder="{{ampT "Buscar local ou categoria..."}}" aria-label="{{ampT "Buscar"}}"><label><input type="checkbox" data-show {{#if show}}checked{{/if}}> {{ampT "Pins"}}</label><label><input type="checkbox" data-labels {{#if labels}}checked{{/if}}> {{ampT "Nomes"}}</label></div>
   <div class="amp-filter-row"><select data-filter-category aria-label="{{ampT "Filtrar por categoria"}}"><option value="">{{ampT "Todas as categorias"}}</option>{{#each categories}}<option value="{{key}}">{{label}}</option>{{/each}}</select>{{#if gm}}<select data-filter-visibility aria-label="{{ampT "Filtrar por visibilidade"}}"><option value="">{{ampT "Todas as visibilidades"}}</option><option value="public">{{ampT "Publicados"}}</option><option value="draft">{{ampT "Rascunhos"}}</option></select>{{/if}}</div>
   {{#if gm}}<label class="amp-position-setting"><i class="fa-solid fa-crosshairs"></i> {{ampT "Posicionamento"}} <select data-placement-mode aria-label="{{ampT "Modo de posicionamento"}}"><option value="free" {{#unless snap}}selected{{/unless}}>{{ampT "Livre"}}</option><option value="center" {{#if snap}}selected{{/if}}>{{ampT "Centro da grade"}}</option></select></label>{{/if}}
+  {{#if gm}}<div class="amp-filter-row">
+    <button type="button" data-export>{{ampT "Exportar rascunhos"}}</button>
+    <label>{{ampT "Importar rascunhos"}} <input type="file" accept=".json,application/json" data-import></label>
+  </div>{{/if}}
   <div class="amp-list">
     {{#each pins}}
     <article class="amp-row" data-pin="{{id}}" data-search="{{name}} {{categoryName}}" data-category="{{category}}" data-visibility="{{#if published}}public{{else}}draft{{/if}}">

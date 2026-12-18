@@ -1,0 +1,9 @@
+{
+  "name": "arkhron-map-pins",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check scripts/main.mjs && node --check scripts/model.mjs && node --check scripts/i18n.mjs && node --check scripts/draw.mjs"
+  }
+}
