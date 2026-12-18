@@ -6,7 +6,7 @@ const tr=key=>translate(key,game.settings.get(ID,"language"));
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const Base=HandlebarsApplicationMixin(ApplicationV2);
 const gm=()=>game.user?.isGM;
-const current=()=>canvas?.scene;
+const current=()=>globalThis.canvas?.scene;
 const setting=k=>game.settings.get(ID,k);
 const keyFor=scene=>game.world.id+":"+scene.id;
 const publicPins=scene=>scene?.getFlag(ID,"pins")??[];
@@ -17,7 +17,7 @@ const markers=new Map();
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
 const icon=className=>make("i","fa-solid "+className);
-const nativeIcons=()=>CONFIG.JournalEntry.noteIcons??{};
+const nativeIcons=()=>globalThis.CONFIG?.JournalEntry?.noteIcons??{};
 const nativePath=pin=>nativeIcons()[nativeIconKey(pin,nativeIcons())]??"";
 function pinIcon(pin){const img=make("img","amp-native-icon");img.src=nativePath(pin);img.alt="";img.draggable=false;return img;}
 function refresh(){buildOverlay();if(manager?.rendered)manager.render();}
@@ -77,7 +77,7 @@ class PinEditor extends Base{
     refreshPreview();
   }
 }
-const tilesActive=()=>!!canvas?.tiles&&canvas.activeLayer===canvas.tiles;
+const tilesActive=()=>!!globalThis.canvas?.tiles&&canvas.activeLayer===canvas.tiles;
 function syncInteraction(isTileLayer=tilesActive()){
   if(!pinLayer)return;
   const enabled=canInteractPins(gm(),isTileLayer,!!armed);
@@ -154,7 +154,7 @@ function showPopup(pin,event){
 // Marker positions are native scene coordinates, never re-projected into DOM pixels.
 // Only the visual scale is adjusted so labels remain legible across zoom levels.
 function updateScale(){
-  if(!pinLayer||!canvas?.ready)return;
+  if(!pinLayer||!globalThis.canvas?.ready)return;
   const zoom=Math.abs(canvas.stage.scale.x)||1;if(zoom===lastScale)return;
   lastScale=zoom;for(const {node} of markers.values())node.scale.set(1/zoom);
 }
@@ -187,7 +187,7 @@ function createMarker(pin,layer){
 }
 function destroyOverlay(){cancelPlacement();closePopup();overlay?.remove();overlay=null;destroyLayer();}
 function buildOverlay(){
-  if(!canvas?.ready||!current()){destroyOverlay();return;}
+  if(!globalThis.canvas?.ready||!current()){destroyOverlay();return;}
   closePopup();
   const oldArmed=armed;
   overlay?.remove();destroyLayer();
@@ -244,7 +244,13 @@ class Atlas extends Base {
     for(const b of el.querySelectorAll("[data-action]"))b.addEventListener("click",async()=>{
       const scene=current(),pin=allPins(scene).find(p=>p.id===b.closest("[data-pin]")?.dataset.pin);if(!pin)return;
       const action=b.dataset.action;
-      if(action==="focus"){await canvas.animatePan({x:pin.x,y:pin.y});showPopup(pin);return;}
+      if(action==="focus"){
+        const board=globalThis.canvas;
+        if(!board?.ready)return;
+        await board.animatePan({x:pin.x,y:pin.y});
+        if(board.ready&&current()?.id===scene.id)showPopup(pin);
+        return;
+      }
       if(!gm())return;
       if(action==="edit")await editPin(scene,pin);
       if(action==="move")startPlacement(pin);
@@ -270,4 +276,4 @@ Hooks.on("canvasReady",refresh);
 Hooks.on("canvasPan",()=>{closePopup();updateScale();});
 Hooks.on("canvasTearDown",destroyOverlay);
 Hooks.on("updateScene",(scene,changes)=>{if(scene.id===current()?.id&&scenePinsChanged(changes,ID))refresh();});
-Hooks.once("ready",()=>{game.modules.get(ID).api={openAtlas};if(canvas?.ready)refresh();});
+Hooks.once("ready",()=>{game.modules.get(ID).api={openAtlas};if(globalThis.canvas?.ready)refresh();});
