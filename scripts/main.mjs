@@ -126,9 +126,23 @@ function renderPlacementToolbar(){
   const cancel=make("button","",tr("Cancelar"));cancel.type="button";cancel.addEventListener("click",cancelPlacement);options.append(cancel);help.append(options,make("small","",gridless?tr("Cena sem grade: posicionamento livre. Esc cancela."):tr("Clique na posição desejada • Esc para cancelar")));
   overlay.append(help);
 }
-function startPlacement(existing=null){
-  if(!gm()||!current())return;
-  if(!tilesActive())canvas.tiles?.activate();
+async function startPlacement(existing=null){
+  const scene=current();
+  if(!gm()||!scene)return;
+  if(!tilesActive()){
+    try{
+      const tiles=canvas.tiles;
+      const controls=globalThis.ui?.controls;
+      if(tiles&&controls?.activate)await controls.activate({control:tiles.constructor.layerOptions.name});
+      if(current()?.id!==scene.id)return;
+      if(!tilesActive())await tiles?.activate();
+    }catch(error){
+      console.error(ID,error);
+      ui.notifications.error(tr("Selecione a camada de Tiles para posicionar os marcos."));
+      return;
+    }
+  }
+  if(current()?.id!==scene.id)return;
   if(!tilesActive()){ui.notifications.warn(tr("Selecione a camada de Tiles para posicionar os marcos."));return;}
   if(!overlay)buildOverlay();if(!overlay)return;
   cancelPlacement();closePopup();armed={sceneId:current().id,existing,mode:canvas.grid?.isGridless?"free":setting("placementMode")};overlay.classList.add("amp-placing");syncInteraction();

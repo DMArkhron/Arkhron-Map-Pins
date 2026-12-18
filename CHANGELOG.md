@@ -1,3 +1,7 @@
+## 0.3.5
+
+- Aguarda a troca para Tiles antes de posicionar e avisa o mestre se a ativação falhar.
+
 # Changelog
 
 ## 0.3.4
