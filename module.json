@@ -10,7 +10,8 @@
   ],
   "compatibility": {
     "minimum": "13.341",
-    "maximum": "14"
+    "maximum": "14",
+    "verified": "13.351"
   },
   "relationships": {
     "requires": [
