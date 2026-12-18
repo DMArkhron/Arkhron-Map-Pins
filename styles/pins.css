@@ -111,3 +111,4 @@
 
 .amp-app .window-content,
 .amp-editor-app .window-content { background:#161b22; color:#edeef1; }
+.amp-pin-notes { white-space:pre-wrap; overflow-wrap:anywhere; max-height:60vh; overflow:auto; }

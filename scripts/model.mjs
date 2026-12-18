@@ -24,6 +24,12 @@ export function projectPoint(p,origin,xAxis,yAxis){
 export function canInteractPins(isGM,isTileLayer,isPlacing=false){
   return !!isGM&&!!isTileLayer&&!isPlacing;
 }
+export function pinClickPermissions(pin,isGM,control,isPlacing=false){
+  return {
+    view:!isPlacing&&pin.published===true&&!!pin.description?.trim(),
+    edit:!isPlacing&&!!isGM&&control==="arkhron-hub"
+  };
+}
 export function placementPoint(point,mode,grid){
   if(mode==="center"&&grid&&!grid.isGridless&&typeof grid.getCenterPoint==="function"){
     const center=grid.getCenterPoint(point);

@@ -1,5 +1,5 @@
 import {drawBadge,drawLabelBox,drawCrosshair,makeText} from "./draw.mjs";
-import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins,placementPoint,safeImageUrl,scenePinsChanged,mergeDraftBackup} from "./model.mjs";
+import {CATEGORIES,NATIVE_NAMES,PALETTE,nativeIconKey,normalizePin,replacePin,removePin,visiblePins,canInteractPins,placementPoint,safeImageUrl,scenePinsChanged,mergeDraftBackup,pinClickPermissions} from "./model.mjs";
 import {LANGUAGES,translate} from "./i18n.mjs";
 const ID="arkhron-map-pins";
 const tr=key=>translate(key,game.settings.get(ID,"language"));
@@ -14,6 +14,8 @@ const drafts=scene=>gm()&&scene?(setting("drafts")?.[keyFor(scene)]??[]):[];
 const allPins=scene=>visiblePins(publicPins(scene),drafts(scene),gm(),true);
 let overlay,manager,armed=null,activePopup=null,pinLayer=null,scaleTicker=null,lastScale=0,placementPreview=null;
 const markers=new Map();
+const doubleClickMs=350;
+let pendingClick=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
 const icon=className=>make("i","fa-solid "+className);
@@ -78,12 +80,20 @@ class PinEditor extends Base{
   }
 }
 const tilesActive=()=>!!globalThis.canvas?.tiles&&canvas.activeLayer===canvas.tiles;
-function syncInteraction(isTileLayer=tilesActive()){
+function clickPermissions(pin){
+  const controls=globalThis.ui?.controls;
+  const control=controls?.control?.name??controls?.activeControl;
+  return pinClickPermissions(pin,gm(),control,!!armed);
+}
+function syncInteraction(){
   if(!pinLayer)return;
-  const enabled=canInteractPins(gm(),isTileLayer,!!armed);
-  // Disable hit-testing on the entire container, including sprites and labels.
+  const enabled=!armed;
   pinLayer.eventMode=enabled?"passive":"none";
   pinLayer.interactiveChildren=enabled;
+}
+function clearPendingClick(){
+  if(pendingClick)clearTimeout(pendingClick.timer);
+  pendingClick=null;
 }
 function clearPlacementPreview(){if(placementPreview){placementPreview.parent?.removeChild(placementPreview);if(!placementPreview.destroyed)placementPreview.destroy();placementPreview=null;}}
 function cancelPlacement(){armed=null;clearPlacementPreview();overlay?.classList.remove("amp-placing");overlay?.querySelector(".amp-placement-help")?.remove();syncInteraction();}
@@ -134,6 +144,45 @@ async function place(event){
   await editPin(scene,{...pos,name:"",category:"village",published:false});
 }
 function closePopup(){activePopup?.remove();activePopup=null;}
+function showNotes(pin){
+  if(!pin.published||!pin.description?.trim())return;
+  closePopup();
+  new DialogV2({
+    window:{title:pin.name},
+    content:'<p class="amp-pin-notes">'+esc(pin.description)+'</p>',
+    buttons:[{action:"close",label:game.i18n.localize("Close"),default:true}]
+  }).render({force:true});
+}
+
+function handlePinClick(pin,event){
+  const permission=clickPermissions(pin);
+  if(event.button!==0||(!permission.view&&!permission.edit))return;
+  event.stopPropagation();
+  const scene=current();
+  if(!scene)return;
+  if(permission.edit&&event.shiftKey){clearPendingClick();startPlacement(pin);return;}
+  if(!permission.edit||event.pointerType==="touch"){
+    clearPendingClick();
+    if(permission.view)showNotes(pin);
+    return;
+  }
+  if(pendingClick?.id===pin.id&&pendingClick.sceneId===scene.id){
+    clearPendingClick();
+    closePopup();
+    void editPin(scene,pin);
+    return;
+  }
+  const previous=pendingClick;
+  clearPendingClick();
+  previous?.show();
+  const show=()=>{
+    if(current()?.id===scene.id&&clickPermissions(pin).view)showNotes(pin);
+  };
+  pendingClick={id:pin.id,sceneId:scene.id,show,timer:setTimeout(()=>{
+    pendingClick=null;
+    show();
+  },doubleClickMs)};
+}
 function showPopup(pin,event){
   closePopup();const popup=make("section","amp-popup");const point=event?.nativeEvent?{x:event.nativeEvent.clientX,y:event.nativeEvent.clientY}:canvas.clientCoordinatesFromCanvas({x:pin.x,y:pin.y});const pos={right:point.x,top:point.y};
   const heading=make("div","amp-popup-head");heading.append(pinIcon(pin),make("strong","",pin.name));const close=make("button","amp-close","×");close.type="button";close.addEventListener("click",closePopup);heading.append(close);popup.append(heading);
@@ -159,6 +208,7 @@ function updateScale(){
   lastScale=zoom;for(const {node} of markers.values())node.scale.set(1/zoom);
 }
 function destroyLayer(){
+  clearPendingClick();
   clearPlacementPreview();
   if(scaleTicker){scaleTicker.remove(updateScale);scaleTicker=null;}
   if(pinLayer){pinLayer.parent?.removeChild(pinLayer);if(!pinLayer.destroyed)pinLayer.destroy({children:true});pinLayer=null;}
@@ -175,8 +225,11 @@ function createMarker(pin,layer){
     node.hitArea=new PIXI.Rectangle(Math.min(-r,-text.width/2-5),-r,Math.max(r*2,text.width+10),r*2+text.height+10);
   }
   node.alpha=pin.published?1:.75;
-  node.on("pointerdown",e=>{if(e.button===0&&canInteractPins(gm(),tilesActive(),!!armed))e.stopPropagation();});
-  node.on("pointertap",e=>{if(e.button!==0||!canInteractPins(gm(),tilesActive(),!!armed))return;e.stopPropagation();if(e.shiftKey)startPlacement(pin);else showPopup(pin,e);});
+  node.on("pointerdown",e=>{
+    const permission=clickPermissions(pin);
+    if(e.button===0&&(permission.view||permission.edit))e.stopPropagation();
+  });
+  node.on("pointertap",e=>handlePinClick(pin,e));
   node.on("rightclick",e=>{if(!canInteractPins(gm(),tilesActive(),!!armed))return;e.stopPropagation();showPopup(pin,e);});
   node.scale.set(1/(Math.abs(canvas.stage.scale.x)||1));layer.addChild(node);markers.set(pin.id,{node,pin});
   const path=nativePath(pin);
@@ -270,8 +323,8 @@ Hooks.once("init",()=>{
   game.keybindings.register(ID,"atlas",{name:tr("Abrir Atlas"),editable:[{key:"KeyM",modifiers:["Alt"]}],onDown:()=>{openAtlas();return true;}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&armed){e.preventDefault();cancelPlacement();}});
 });
-Hooks.on("activateCanvasLayer",layer=>{if(layer!==canvas.tiles){cancelPlacement();closePopup();}syncInteraction(layer===canvas.tiles);});
-Hooks.on("deactivateTilesLayer",()=>{cancelPlacement();closePopup();if(pinLayer){pinLayer.eventMode="none";pinLayer.interactiveChildren=false;}});
+Hooks.on("activateCanvasLayer",layer=>{if(layer!==canvas.tiles){cancelPlacement();closePopup();}syncInteraction();});
+Hooks.on("deactivateTilesLayer",()=>{cancelPlacement();closePopup();});
 Hooks.on("canvasReady",refresh);
 Hooks.on("canvasPan",()=>{closePopup();updateScale();});
 Hooks.on("canvasTearDown",destroyOverlay);

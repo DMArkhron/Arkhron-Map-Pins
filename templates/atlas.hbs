@@ -25,5 +25,5 @@
     </article>
     {{else}}<div class="amp-empty"><i class="fa-solid fa-map"></i><h3>{{ampT "Nenhum ponto cadastrado"}}</h3><p>{{#if gm}}{{ampT "Clique em Novo ponto e escolha uma posição no mapa."}}{{else}}{{ampT "Os locais publicados pelo mestre aparecerão aqui."}}{{/if}}</p></div>{{/each}}
   </div>
-  {{#if gm}}<footer class="amp-foot"><i class="fa-solid fa-circle-info"></i> {{ampT "Na camada Tiles, clique no pin para editar, mover ou excluir. Shift + clique para mover. Na camada Tokens, os pins não capturam cliques."}}</footer>{{/if}}
+  <footer class="amp-foot"><i class="fa-solid fa-circle-info"></i> {{ampT "Clique em um marco público para ler suas anotações."}}{{#if gm}} {{ampT "Com o Arkhron Hub selecionado, dê dois cliques para editar."}}{{/if}}</footer>
 </section>

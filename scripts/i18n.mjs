@@ -1,6 +1,8 @@
 export const LANGUAGES=Object.freeze({"pt-BR":"Português (Brasil)",en:"English",es:"Español",ru:"Русский",de:"Deutsch",fr:"Français",it:"Italiano"});
 const languageIndex=language=>(Object.hasOwn(LANGUAGES,language)?Object.keys(LANGUAGES).indexOf(language):Object.keys(LANGUAGES).indexOf("en"));
 const rows=[
+["Clique em um marco público para ler suas anotações.","Click a public pin to read its notes.","Haz clic en un marcador público para leer sus notas.","Нажмите на публичную метку, чтобы прочитать заметки.","Klicke auf eine öffentliche Markierung, um ihre Notizen zu lesen.","Cliquez sur un marqueur public pour lire ses notes.","Fai clic su un segnalino pubblico per leggerne le note."],
+["Com o Arkhron Hub selecionado, dê dois cliques para editar.","Double-click to edit while Arkhron Hub is selected.","Haz doble clic para editar con Arkhron Hub seleccionado.","Выберите Arkhron Hub и дважды щёлкните для редактирования.","Doppelklicke zum Bearbeiten, wenn Arkhron Hub ausgewählt ist.","Double-cliquez pour modifier lorsque Arkhron Hub est sélectionné.","Fai doppio clic per modificare quando Arkhron Hub è selezionato."],
 ["Exportar rascunhos","Export drafts","Exportar borradores","Экспорт черновиков","Entwürfe exportieren","Exporter les brouillons","Esporta bozze"],
 ["Importar rascunhos","Import drafts","Importar borradores","Импорт черновиков","Entwürfe importieren","Importer les brouillons","Importa bozze"],
 ["Não foi possível importar os rascunhos.","Could not import drafts.","No se pudieron importar los borradores.","Не удалось импортировать черновики.","Entwürfe konnten nicht importiert werden.","Impossible d’importer les brouillons.","Impossibile importare le bozze."],
