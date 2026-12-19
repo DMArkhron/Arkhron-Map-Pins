@@ -1,5 +1,7 @@
 # Arkhron — Map Pins 0.3.4
 
+[Português (Brasil)](README.md) · [English](README-EN.md) · [Español](README-ES.md) · [Русский](README-RU.md) · [Deutsch](README-DE.md) · [Français](README-FR.md) · [Italiano](README-IT.md)
+
 English is the default interface language for new users. Existing language preferences are preserved.
 
 Atlas interativo para Foundry VTT V13 estável (13.341+) e V14, independente de sistema e integrado ao Arkhron Hub.
